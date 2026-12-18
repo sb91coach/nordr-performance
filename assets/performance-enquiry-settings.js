@@ -27,24 +27,24 @@
         name: 'BASE',
         price: 129,
         period: 'per month',
-        summary: 'Structured performance programming with an eight-week programme review cycle.',
-        description: 'Designed for individuals seeking professional direction and a structured approach to training.'
+        summary: 'The structure. A programme built around your goals, reviewed and progressed every 8 weeks.',
+        description: 'For people who train on their own and want professional direction.'
       },
       {
         value: 'precision',
         name: 'PRECISION',
         price: 159,
         period: 'per month',
-        summary: 'Individualised performance programming with a four-week review cycle.',
-        description: 'Designed for individuals requiring greater individualisation and more frequent programme adjustments.'
+        summary: 'The structure, tuned to you. Fully individual programming, reviewed every 4 weeks so it adapts as your training, recovery and life change.',
+        description: 'For people who need more tailoring and quicker changes.'
       },
       {
         value: 'edge',
         name: 'EDGE',
         price: 199,
         period: 'per month',
-        summary: 'Individualised performance coaching with weekly programme reviews.',
-        description: 'Designed for individuals requiring a higher frequency of performance monitoring and programme adaptation.'
+        summary: 'Coached every week. Individual coaching with weekly check-ins and programme changes, and the closest monitoring of how you are responding.',
+        description: 'For people with a goal, event or season where the details matter.'
       },
       {
         value: 'unsure',
