@@ -1,0 +1,327 @@
+{
+  "_comment": "Central publications catalogue. Edit this file, then run `npm run build:publications` to regenerate the publication pages, the homepage feature and sitemap.xml. Only add verified, author-approved content. Leave a field as null to hide the part of the page that uses it.",
+  "site": {
+    "origin": "https://nordrperformance.com",
+    "analytics": {
+      "enabled": false,
+      "endpoint": "/api/publications/event"
+    },
+    "links": {
+      "about": "/approach/",
+      "coaching": "/performance-enquiry/",
+      "consultancy": "/performance-enquiry/"
+    },
+    "author": {
+      "name": "Sam Brindle",
+      "credentials": "MSc",
+      "bio": [
+        "Sam Brindle is a Human Performance practitioner with a background in Strength and Conditioning.",
+        "He has worked within high-performance environments, developing physical preparation, performance systems, and the athlete and practitioner decision-making processes that sit around them, alongside an ongoing interest in understanding performance beyond isolated physical metrics.",
+        "He holds an MSc in Strength and Conditioning.",
+        "His work and thinking increasingly focus on the interaction between the human, the practitioner, performance data, decision-making, and the multidisciplinary systems and organisational environments they operate within."
+      ],
+      "photo": null,
+      "photoAlt": "Sam Brindle, Human Performance practitioner",
+      "linkedinUrl": null
+    }
+  },
+  "publications": [
+    {
+      "id": "NP-001",
+      "slug": "understand-the-human",
+      "redirectFrom": [
+        "compounding-trust"
+      ],
+      "series": "NORDR PUBLICATIONS | 001",
+      "type": "Book",
+      "title": "Understand the Human. Improve the System.",
+      "shortTitle": "Understand the Human. Improve the System.",
+      "subtitle": "A Practical Philosophy for Human Performance",
+      "author": "Sam Brindle",
+      "edition": "First Edition, 2026",
+      "datePublished": "2026",
+      "pages": 55,
+      "format": "Digital edition",
+      "fileFormat": "PDF",
+      "language": "en-GB",
+      "price": 11.99,
+      "currency": "GBP",
+      "purchasePlatform": "Payhip",
+      "purchaseUrl": "https://payhip.com/b/aw0sn",
+      "payhipProductKey": "aw0sn",
+      "payhipEmbed": false,
+      "theme": "forest",
+      "cover": "/assets/publications/understand-the-human/cover.webp",
+      "coverSmall": "/assets/publications/understand-the-human/cover-600.webp",
+      "ogImage": "/assets/publications/understand-the-human/cover.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 1747,
+      "coverAlt": "Front cover of Understand the Human. Improve the System. by Sam Brindle: a forest green cover with concentric gold and green circles around a central point, the subtitle A practical philosophy for human performance, and a quotation.",
+      "lead": "We have become exceptionally good at measuring human performance. But measuring someone and understanding them are not necessarily the same thing.",
+      "summary": "A practitioner philosophy on the relationship between the human, the practitioner, performance data, decision-making and the systems that exist to support performance.",
+      "description": [
+        "We have become exceptionally good at measuring human performance. But measuring someone and understanding them are not necessarily the same thing.",
+        "Understand the Human. Improve the System. explores the relationship between the human, the practitioner, performance data, decision-making and the systems that exist to support performance.",
+        "Drawing on practical coaching experience, performance system development and multidisciplinary working, Sam Brindle examines how practitioners and organisations can improve the quality of their understanding, challenge their assumptions and ultimately make better decisions.",
+        "This is not a new scientific theory of human performance. It is a practitioner philosophy."
+      ],
+      "chapters": [
+        {
+          "number": "01",
+          "title": "Human Performance Is Not a Programme",
+          "summary": "Examining the distinction between delivering performance services and developing an integrated system that genuinely improves human capability."
+        },
+        {
+          "number": "02",
+          "title": "The Version You Can See",
+          "summary": "Exploring the limitations of measurement, the Available Version of the human and the difference between profiling and understanding."
+        },
+        {
+          "number": "03",
+          "title": "Better Information. Better Decisions.",
+          "summary": "Considering practitioner judgement, conflicting perspectives, multidisciplinary decision-making and the value of investigating discrepancies."
+        },
+        {
+          "number": "04",
+          "title": "Compounding Trust",
+          "summary": "Exploring how repeated interactions influence information access, shared understanding, permission to challenge and the weight of practitioner judgement.",
+          "framework": true
+        },
+        {
+          "number": "05",
+          "title": "The System Around the Human",
+          "summary": "Examining multidisciplinary integration, information flow, individual participation and the importance of building capability rather than dependency."
+        },
+        {
+          "number": "06",
+          "title": "Think Like a Human Performance Practitioner",
+          "summary": "Bringing together the principles of purpose, understanding, decision quality, professional judgement and continuous system improvement."
+        }
+      ],
+      "quotes": [
+        {
+          "theme": "On purpose",
+          "text": [
+            "The system exists to improve human performance. The human does not exist to satisfy the system."
+          ],
+          "chapter": "01",
+          "page": 6
+        },
+        {
+          "theme": "On measurement",
+          "text": [
+            "The problem is not that we measure too much. The problem is that measurement has a habit of defining what we pay attention to. Once something has a number attached to it, the thing without a number has to work considerably harder to get into the conversation."
+          ],
+          "chapter": "02",
+          "page": 9
+        },
+        {
+          "theme": "On understanding the individual",
+          "text": [
+            "There is a difference between profiling someone and understanding someone."
+          ],
+          "chapter": "02",
+          "page": 11
+        },
+        {
+          "theme": "On practitioner judgement",
+          "text": [
+            "Practitioner judgement does not always need enough evidence to make the decision. Sometimes it only needs enough evidence to investigate."
+          ],
+          "chapter": "03",
+          "page": 19
+        },
+        {
+          "theme": "On disagreement",
+          "text": [
+            "Disagreement is not always a problem to resolve. It can be information to investigate."
+          ],
+          "chapter": "03",
+          "page": 24
+        },
+        {
+          "theme": "On leadership",
+          "text": [
+            "A Performance Director does not need to be the smartest practitioner in every discipline. Their role is partly to make sure the system thinks well."
+          ],
+          "chapter": "03",
+          "page": 25
+        },
+        {
+          "theme": "On Compounding Trust",
+          "text": [
+            "You cannot make a good decision from information you were never trusted enough to receive."
+          ],
+          "chapter": "04",
+          "page": 27
+        },
+        {
+          "theme": "On expertise",
+          "text": [
+            "Expertise creates a responsibility to challenge. It does not create ownership of the human."
+          ],
+          "chapter": "04",
+          "page": 30
+        },
+        {
+          "theme": "On professional relationships",
+          "text": [
+            "Relationships are part of the information infrastructure."
+          ],
+          "chapter": "04",
+          "page": 33
+        },
+        {
+          "theme": "On integrated performance systems",
+          "text": [
+            "Information existing and information being available are not the same thing."
+          ],
+          "chapter": "05",
+          "page": 36
+        },
+        {
+          "theme": "On individual participation",
+          "text": [
+            "The human should be a participant in the system, not merely the subject of it."
+          ],
+          "chapter": "05",
+          "page": 38
+        },
+        {
+          "theme": "On performance progression",
+          "text": [
+            "Sometimes progression is having the confidence to stop progressing."
+          ],
+          "chapter": "05",
+          "page": 42
+        },
+        {
+          "theme": "On performance philosophy",
+          "text": [
+            "Methods change. Technology changes. Evidence changes. Populations change. The problem in front of you changes.",
+            "A philosophy should survive that."
+          ],
+          "chapter": "06",
+          "page": 44
+        },
+        {
+          "theme": "On decision quality",
+          "text": [
+            "Human performance, to me, is therefore less about possessing the answer and more about improving the quality of the process that produces the next answer."
+          ],
+          "chapter": "06",
+          "page": 48
+        }
+      ],
+      "figures": [
+        {
+          "src": "/assets/publications/understand-the-human/figures/purpose-and-outcome.webp",
+          "width": 1289,
+          "height": 1059,
+          "chapter": "01",
+          "title": "Purpose and Outcome",
+          "caption": "Activity is easy to count. Whether it moves the headline objective is a separate question. The system exists to serve the objective; the objective does not exist to justify the system.",
+          "alt": "Diagram: Objective, System, Activity, Outcome and Feedback in sequence, with feedback looping back to inform and improve the objective. Below: Activity is not automatically impact. Alignment plus execution plus learning equals outcome."
+        },
+        {
+          "src": "/assets/publications/understand-the-human/figures/measurement-boundary.webp",
+          "width": 1216,
+          "height": 1180,
+          "chapter": "02",
+          "title": "The Measurement Boundary",
+          "caption": "Increasingly detailed measurement can improve resolution. It does not necessarily create complete understanding.",
+          "alt": "Diagram: a human figure at the centre of concentric dotted rings, ranging from low to high resolution, labelled the boundary of what can be known this way."
+        },
+        {
+          "src": "/assets/publications/understand-the-human/figures/available-version.webp",
+          "width": 1264,
+          "height": 1193,
+          "chapter": "02",
+          "title": "The Available Version",
+          "caption": "What we know is not the human. It is the version currently available to us, constructed from partial and imperfect sources.",
+          "alt": "Diagram: a human figure surrounded by eight sources: observation, history, conversation, environment, practitioners, self-perception, inference and data. Below: the available version is not the human, it is the best current representation."
+        },
+        {
+          "src": "/assets/publications/understand-the-human/figures/investigate-the-gap.webp",
+          "width": 1256,
+          "height": 1108,
+          "chapter": "03",
+          "title": "Investigate the Gap",
+          "caption": "When credible representations disagree, the gap is not a problem to resolve immediately. It is information to investigate before choosing a side.",
+          "alt": "Diagram: two overlapping circles, what we think we know and what is actually true, with the gap between them. The gap is the information, investigate it. Steps below: question, seek, filter, integrate, decide."
+        },
+        {
+          "src": "/assets/publications/understand-the-human/figures/compounding-trust.webp",
+          "width": 1263,
+          "height": 1105,
+          "chapter": "04",
+          "title": "Compounding Trust",
+          "caption": "A practical way of thinking about how one interaction can influence the quality of the next, not a validated stage model. A useful interaction may strengthen these conditions; a poor one may weaken them.",
+          "alt": "Diagram: a repeating cycle of Earn, Access, Understand, Act, Prove and Repeat. What compounds: shared context, information access, permission to challenge and weight of judgement."
+        },
+        {
+          "src": "/assets/publications/understand-the-human/figures/human-performance-ecosystem.webp",
+          "width": 1337,
+          "height": 1182,
+          "chapter": "05",
+          "title": "The Human Performance Ecosystem",
+          "caption": "Relevant disciplines, data, leadership and environment interact around the human. The human is a participant in the system, not merely the subject of it.",
+          "alt": "Diagram: a human figure at the centre, connected to coaching and physical preparation, psychology, medical and physiotherapy, nutrition, data and monitoring, leadership and culture, environment, and recovery and wellbeing."
+        }
+      ],
+      "readership": {
+        "intro": "Written for people responsible for understanding, supporting or designing systems around high-performing humans.",
+        "groups": [
+          "Human Performance practitioners",
+          "Performance Directors",
+          "Strength and Conditioning coaches",
+          "Sports scientists",
+          "Physiotherapists and medical practitioners",
+          "Psychologists",
+          "Nutrition practitioners",
+          "Multidisciplinary performance teams",
+          "Organisational and performance leaders"
+        ],
+        "closing": "If you lead, work within, or are building a Human Performance system, this is written for you."
+      },
+      "preview": {
+        "_note": "Front-matter pages rendered from the published PDF for the public preview. Never add the full PDF to this repository.",
+        "pages": [
+          {
+            "src": "/assets/publications/understand-the-human/preview/page-02.webp",
+            "width": 975,
+            "height": 1419,
+            "label": "A note on this book"
+          },
+          {
+            "src": "/assets/publications/understand-the-human/preview/page-03.webp",
+            "width": 975,
+            "height": 1419,
+            "label": "Who this is for"
+          },
+          {
+            "src": "/assets/publications/understand-the-human/preview/page-04.webp",
+            "width": 975,
+            "height": 1419,
+            "label": "Contents"
+          },
+          {
+            "src": "/assets/publications/understand-the-human/preview/page-05.webp",
+            "width": 975,
+            "height": 1419,
+            "label": "Chapter 01 opening"
+          }
+        ]
+      },
+      "closingLines": [
+        "Understand the human.",
+        "Improve the system.",
+        "Then keep paying attention,",
+        "because both will change."
+      ],
+      "copyright": "© 2026 Sam Brindle. All rights reserved.",
+      "status": "published",
+      "featured": true
+    }
+  ]
+}
