@@ -66,15 +66,22 @@ alter table public.publications enable row level security;
 alter table public.publication_events enable row level security;
 alter table public.publication_sales enable row level security;
 
--- The service role (website API, NEXUS server) bypasses RLS. Admins can read.
-drop policy if exists publications_admin_select on public.publications;
-create policy publications_admin_select on public.publications for select to authenticated using (public.is_nordr_admin());
-drop policy if exists publication_events_admin_select on public.publication_events;
-create policy publication_events_admin_select on public.publication_events for select to authenticated using (public.is_nordr_admin());
-drop policy if exists publication_sales_admin_select on public.publication_sales;
-create policy publication_sales_admin_select on public.publication_sales for select to authenticated using (public.is_nordr_admin());
+-- The service role (website API, NEXUS server) bypasses RLS. Admins can read,
+-- once the admin workbench (004) has created public.is_nordr_admin().
+do $$
+begin
+  if to_regprocedure('public.is_nordr_admin()') is not null then
+    execute 'drop policy if exists publications_admin_select on public.publications';
+    execute 'create policy publications_admin_select on public.publications for select to authenticated using (public.is_nordr_admin())';
+    execute 'drop policy if exists publication_events_admin_select on public.publication_events';
+    execute 'create policy publication_events_admin_select on public.publication_events for select to authenticated using (public.is_nordr_admin())';
+    execute 'drop policy if exists publication_sales_admin_select on public.publication_sales';
+    execute 'create policy publication_sales_admin_select on public.publication_sales for select to authenticated using (public.is_nordr_admin())';
+    execute 'grant select on table public.publications, public.publication_events, public.publication_sales to authenticated';
+  end if;
+end;
+$$;
 
-grant select on table public.publications, public.publication_events, public.publication_sales to authenticated;
 grant select, insert, update, delete on table public.publications, public.publication_events, public.publication_sales to service_role;
 grant usage on all sequences in schema public to service_role;
 
