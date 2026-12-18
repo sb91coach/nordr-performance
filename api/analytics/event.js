@@ -1,23 +1,27 @@
 'use strict';
 
 /**
- * POST /api/publications/event
+ * POST /api/analytics/event
  *
- * Receives anonymous, cookieless publication events from assets/publications.js
- * and stores them in public.publication_events for NORDR NEXUS reporting.
+ * Receives anonymous, cookieless website events from assets/analytics.js and stores
+ * them in public.site_events (supabase/migrations/007_site_analytics.sql).
  *
- * Off by default. Stores nothing unless PUBLICATION_EVENTS_ENABLED=true and the
- * Supabase migration 006_publications.sql has been run. No IP address, user agent
- * or visitor identifier is stored. Purchase clicks are stored as intent, never as sales.
+ * On whenever Supabase is configured. Set ANALYTICS_DISABLED=true in Vercel to stop
+ * storing. No IP address, user agent, cookie or visitor identifier is stored (the IP is
+ * only held in memory for a short rate limit). Purchase clicks are intent, never sales.
  */
 
-const https = require('https');
+const services = require('../../lib/enquiry-services');
 
 const MAX_BODY_BYTES = 4 * 1024;
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX = 60;
+
 const ALLOWED_EVENTS = new Set([
-  'publication_view',
+  'page_view',
+  'enquiry_start',
+  'enquiry_link_click',
+  'system_check_start',
   'publication_card_click',
   'publication_feature_click',
   'explore_click',
@@ -34,6 +38,7 @@ const ALLOWED_EVENTS = new Set([
   'consultancy_enquiry_click',
   'linkedin_click'
 ]);
+const DEVICES = new Set(['mobile', 'tablet', 'desktop']);
 
 /** @type {Map<string, number[]>} */
 const buckets = new Map();
@@ -49,6 +54,7 @@ function rateLimited(key) {
   const arr = (buckets.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
   arr.push(now);
   buckets.set(key, arr);
+  if (buckets.size > 5000) buckets.clear();
   return arr.length > RATE_MAX;
 }
 
@@ -72,6 +78,10 @@ function readBody(req) {
   });
 }
 
+function looksLikeBot(req) {
+  return /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor/i.test(String(req.headers['user-agent'] || ''));
+}
+
 /** Turn a client event into the row we store. Returns null if the event is not allowed. */
 function toRow(input) {
   if (!input || typeof input !== 'object') return null;
@@ -83,11 +93,11 @@ function toRow(input) {
   if (props.href) {
     try { outboundHost = new URL(String(props.href)).hostname; } catch (e) { outboundHost = null; }
   }
+  const device = clip(input.device, 10);
   return {
     event_name: event,
-    publication_id: clip(input.publication_id, 32),
-    publication_slug: clip(input.publication_slug, 80),
     path: clip(input.path, 200),
+    publication_id: clip(input.publication_id, 32),
     referrer_host: clip(input.referrer_host, 120),
     utm_source: clip(campaign.utm_source, 100),
     utm_medium: clip(campaign.utm_medium, 100),
@@ -97,33 +107,8 @@ function toRow(input) {
     label: clip(props.label, 80),
     placement: clip(props.placement, 40),
     outbound_host: outboundHost,
-    embedded_checkout: props.embedded === true
+    device: DEVICES.has(device) ? device : null
   };
-}
-
-function insert(row) {
-  const base = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const body = JSON.stringify(row);
-  const u = new URL(base + '/rest/v1/publication_events');
-  return new Promise((resolve) => {
-    const req = https.request({
-      hostname: u.hostname,
-      path: u.pathname,
-      method: 'POST',
-      headers: {
-        apikey: key,
-        Authorization: 'Bearer ' + key,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-        'Content-Length': Buffer.byteLength(body)
-      }
-    }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode >= 200 && res.statusCode < 300)); });
-    req.on('error', () => resolve(false));
-    req.setTimeout(4000, () => { req.destroy(); resolve(false); });
-    req.write(body);
-    req.end();
-  });
 }
 
 function send(res, status, body) {
@@ -143,11 +128,23 @@ async function handler(req, res) {
   const row = toRow(await readBody(req));
   if (!row) { send(res, 400, { ok: false, error: 'Unknown event.' }); return; }
 
-  if (process.env.PUBLICATION_EVENTS_ENABLED !== 'true' || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  const db = services.supabaseConfig();
+  if (services.env('ANALYTICS_DISABLED') === 'true' || !db || looksLikeBot(req)) {
     send(res, 202, { ok: true, stored: false });
     return;
   }
-  const stored = await insert(row);
+  let stored = false;
+  try {
+    const r = await services.supabaseFetch(db, '/rest/v1/site_events', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: row,
+      timeout: 4000
+    });
+    stored = r.ok;
+  } catch (e) {
+    stored = false;
+  }
   send(res, stored ? 201 : 202, { ok: true, stored });
 }
 

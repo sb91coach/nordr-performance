@@ -2,10 +2,6 @@
   "_comment": "Central publications catalogue. Edit this file, then run `npm run build:publications` to regenerate the publication pages, the homepage feature and sitemap.xml. Only add verified, author-approved content. Leave a field as null to hide the part of the page that uses it.",
   "site": {
     "origin": "https://nordrperformance.com",
-    "analytics": {
-      "enabled": false,
-      "endpoint": "/api/publications/event"
-    },
     "links": {
       "about": "/approach/",
       "coaching": "/performance-enquiry/",

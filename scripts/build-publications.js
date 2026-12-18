@@ -177,13 +177,9 @@ ${opts.jsonLd ? `<script type="application/ld+json">\n${JSON.stringify(opts.json
 }
 
 function bodyOpen(site, pub) {
-  const analytics = site.analytics || {};
-  const attrs = [
-    `data-analytics="${analytics.enabled ? 'on' : 'off'}"`,
-    `data-analytics-endpoint="${esc(analytics.endpoint || '')}"`
-  ];
+  const attrs = [];
   if (pub) attrs.push(`data-publication-id="${esc(pub.id)}"`, `data-publication-slug="${esc(pub.slug)}"`);
-  return `<body class="pub-page${pub && pub.theme ? ' theme-' + esc(pub.theme) : ''}" ${attrs.join(' ')}>
+  return `<body class="pub-page${pub && pub.theme ? ' theme-' + esc(pub.theme) : ''}"${attrs.length ? ' ' + attrs.join(' ') : ''}>
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="edge-rail">Nordr Performance — Direction Through Understanding</div>
 `;
@@ -191,6 +187,7 @@ function bodyOpen(site, pub) {
 
 function pageEnd(footer, extraScripts) {
   return `${footer}
+<script src="/assets/analytics.js"></script>
 <script src="/assets/site.js"></script>
 <script src="/assets/publications.js"></script>
 ${extraScripts || ''}</body>
