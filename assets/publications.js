@@ -1,122 +1,19 @@
 /*
- * NORDR Publications: interactions and first-party, cookieless event tracking.
- *
- * Events are always pushed to window.nordrEvents and dispatched as a
- * `nordr:analytics` DOM event, so any future analytics tool can listen without
- * changing this file. They are only sent to the server when <body data-analytics="on">
- * (set from data/publications.json -> site.analytics.enabled) and the visitor has not
- * asked not to be tracked (Do Not Track / Global Privacy Control).
- *
- * No cookies, no localStorage, no visitor identifiers. Referrers are reduced to a
- * hostname. A purchase click is recorded as purchase intent only, never as a sale;
- * confirmed sales can only come from verified Payhip transaction data.
+ * NORDR Publications: interactive book page (chapters, excerpts, diagrams, preview,
+ * sticky purchase bar). Analytics go through window.NordrAnalytics from
+ * assets/analytics.js, which also records page views and [data-track] clicks.
  */
 (function () {
   'use strict';
 
   var body = document.body;
-  var analyticsOn = body.getAttribute('data-analytics') === 'on';
-  var endpoint = body.getAttribute('data-analytics-endpoint') || '';
-  var publicationId = body.getAttribute('data-publication-id') || null;
-  var publicationSlug = body.getAttribute('data-publication-slug') || null;
-  var optedOut = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var EVENTS = [
-    'publication_view',
-    'publication_card_click',
-    'publication_feature_click',
-    'explore_click',
-    'chapter_expand',
-    'quote_navigate',
-    'figure_view',
-    'figure_zoom',
-    'preview_open',
-    'preview_page',
-    'preview_end',
-    'purchase_click',
-    'outbound_payhip',
-    'coaching_enquiry_click',
-    'consultancy_enquiry_click',
-    'linkedin_click'
-  ];
-
-  function referrerHost() {
-    if (!document.referrer) return null;
-    try {
-      var host = new URL(document.referrer).hostname;
-      return host === location.hostname ? 'internal' : host;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function campaign() {
-    var out = {};
-    try {
-      var params = new URLSearchParams(location.search);
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref'].forEach(function (k) {
-        var v = params.get(k);
-        if (v) out[k] = v.slice(0, 100);
-      });
-    } catch (e) { /* ignore */ }
-    return out;
-  }
-
-  var context = {
-    publication_id: publicationId,
-    publication_slug: publicationSlug,
-    path: location.pathname,
-    referrer_host: referrerHost(),
-    campaign: campaign()
-  };
-
-  window.nordrEvents = window.nordrEvents || [];
-
   function track(name, props) {
-    if (EVENTS.indexOf(name) === -1) return;
-    var event = {
-      event: name,
-      at: new Date().toISOString(),
-      publication_id: context.publication_id,
-      publication_slug: context.publication_slug,
-      path: context.path,
-      referrer_host: context.referrer_host,
-      campaign: context.campaign,
-      props: props || {}
-    };
-    window.nordrEvents.push(event);
-    try {
-      document.dispatchEvent(new CustomEvent('nordr:analytics', { detail: event }));
-    } catch (e) { /* old browsers */ }
-
-    if (!analyticsOn || optedOut || !endpoint) return;
-    var payload = JSON.stringify(event);
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(endpoint, new Blob([payload], { type: 'application/json' }));
-    } else if (window.fetch) {
-      fetch(endpoint, { method: 'POST', body: payload, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(function () {});
-    }
+    if (window.NordrAnalytics) window.NordrAnalytics.track(name, props);
   }
-
-  window.NordrAnalytics = { track: track, events: EVENTS.slice() };
 
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-
-  if (publicationSlug) track('publication_view');
-
-  // Click tracking via data-track attributes
-  document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-track]') : null;
-    if (!el) return;
-    var props = { label: (el.textContent || '').trim().slice(0, 80) };
-    if (el.href) props.href = el.href;
-    if (el.getAttribute('data-placement')) props.placement = el.getAttribute('data-placement');
-    track(el.getAttribute('data-track'), props);
-    if (el.getAttribute('data-outbound') === 'payhip') {
-      track('outbound_payhip', { href: el.href || null, placement: props.placement || null, embedded: el.classList.contains('payhip-buy-button') });
-    }
-  });
 
   // Chapter accordion
   var accordion = document.querySelector('[data-accordion]');

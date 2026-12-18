@@ -34,10 +34,7 @@ If a slug changes, add the old slug to `redirectFrom` and a matching redirect in
 
 ## Analytics
 
-`assets/publications.js` records cookieless events (`publication_view`, `chapter_expand`, `quote_navigate`,
-`figure_view`, `figure_zoom`, `preview_open`, `preview_page`, `preview_end`, `purchase_click`, `outbound_payhip`,
-`coaching_enquiry_click`, `consultancy_enquiry_click`, …) to `window.nordrEvents` and a `nordr:analytics` DOM event.
-Nothing is sent anywhere until `site.analytics.enabled` is `true` and `PUBLICATION_EVENTS_ENABLED=true` is set in Vercel
-(after running `supabase/migrations/006_publications.sql` and updating the Privacy page).
-Do Not Track and Global Privacy Control are respected. A purchase click is purchase intent, never a sale:
+Site-wide analytics live in `assets/analytics.js` (see `ANALYTICS.md`). The book page adds
+`chapter_expand`, `quote_navigate`, `figure_view`, `figure_zoom`, `preview_open`, `preview_page`, `preview_end`,
+and every purchase button carries `data-track="purchase_click"`. A purchase click is purchase intent, never a sale:
 confirmed sales belong in `publication_sales`, filled only from verified Payhip transaction data.

@@ -10,7 +10,6 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const build = require('../scripts/build-publications');
-const eventApi = require('../api/publications/event');
 
 const root = path.join(__dirname, '..');
 let failed = 0;
@@ -111,19 +110,5 @@ const embedded = build.publicationPage(data.site, Object.assign({}, ct, { payhip
 assert(embedded.includes('payhip-buy-button') && embedded.includes('payhip.com/payhip.js'), 'embedded Payhip checkout when enabled');
 assert(!page.includes('payhip.com/payhip.js') || ct.payhipEmbed, 'Payhip script only loaded when embed is enabled');
 
-// 6. Analytics endpoint privacy rules
-assert(eventApi.toRow({ event: 'sale_completed' }) === null, 'unknown events rejected (no sale events from the site)');
-const row = eventApi.toRow({ event: 'purchase_click', publication_id: 'NP-001', referrer_host: 'linkedin.com', campaign: { utm_source: 'li' }, props: { href: 'https://payhip.com/b/abc?x=1', label: 'Purchase' }, ip: '1.2.3.4', ua: 'x' });
-assert(row && row.event_name === 'purchase_click' && row.outbound_host === 'payhip.com', 'purchase click stored as intent with outbound host');
-assert(!('ip' in row) && !('ua' in row) && !JSON.stringify(row).includes('1.2.3.4'), 'no IP or user agent stored');
-
-function fakeRes() {
-  return { statusCode: 0, headers: {}, body: '', setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b || ''; } };
-}
-delete process.env.PUBLICATION_EVENTS_ENABLED;
-const res = fakeRes();
-eventApi({ method: 'POST', headers: {}, body: { event: 'publication_view' } }, res).then(() => {
-  assert(res.statusCode === 202 && JSON.parse(res.body).stored === false, 'endpoint stores nothing while disabled');
-  if (failed) { console.error(`\n${failed} publications check(s) failed`); process.exit(1); }
-  console.log('\nAll publications checks passed.');
-});
+if (failed) { console.error(`\n${failed} publications check(s) failed`); process.exit(1); }
+console.log('\nAll publications checks passed.');

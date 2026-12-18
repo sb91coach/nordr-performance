@@ -21,6 +21,10 @@
     "api/performance-enquiry/nexus-export.js": {
       "memory": 256,
       "maxDuration": 15
+    },
+    "api/analytics/weekly-report.js": {
+      "memory": 256,
+      "maxDuration": 30
     }
   },
   "redirects": [
@@ -68,6 +72,10 @@
     {
       "path": "/api/performance-enquiry/retry",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/analytics/weekly-report",
+      "schedule": "0 8 * * 1"
     }
   ]
 }
