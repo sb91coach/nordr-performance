@@ -1,0 +1,147 @@
+/* NORDR Performance Enquiry — builds on the System Check styles in site.css */
+
+.pe-main{ min-height:70vh; }
+.pe-section{ padding-top:48px; padding-bottom:96px; }
+@media (max-width:640px){ .pe-section{ padding-top:28px; padding-bottom:64px; } }
+
+.pe-title{ font-size:clamp(32px,5vw,56px); line-height:1.02; }
+.pe-meta{ margin-top:8px; letter-spacing:0.08em; }
+.pe-help{ color:var(--stone-dim); margin:-14px 0 24px; max-width:60ch; font-size:15px; }
+.pe-muted{ color:var(--slate); }
+.pe-kbd-hint{ margin:22px 0 0; color:var(--slate); font-size:12px; }
+.pe-kbd-hint kbd{
+  font-family:inherit; font-size:11px; border:1px solid var(--hairline-strong); padding:1px 6px; color:var(--stone-dim);
+}
+@media (hover:none){ .pe-kbd-hint{ display:none; } }
+
+/* Screen transitions */
+.pe-stage{ animation:peInForward .5s var(--ease) both; }
+.pe-stage.pe-back{ animation-name:peInBack; }
+@keyframes peInForward{ from{ opacity:0; transform:translateY(22px); } to{ opacity:1; transform:none; } }
+@keyframes peInBack{ from{ opacity:0; transform:translateY(-22px); } to{ opacity:1; transform:none; } }
+.pe-shake{ animation:peShake .38s var(--ease); }
+@keyframes peShake{ 0%,100%{ transform:none; } 25%{ transform:translateX(-6px); } 50%{ transform:translateX(5px); } 75%{ transform:translateX(-3px); } }
+
+.pe-progress .sc-progress-fill{ transition:width .5s var(--ease); }
+.pe-card{ position:relative; }
+.pe-card .sc-q-text{ max-width:34ch; }
+.pe-q:focus, .pe-title:focus, [data-focus]:focus{ outline:none; }
+
+/* Options: real radio / checkbox inputs, visually styled as cards */
+.pe-options{ display:flex; flex-direction:column; gap:10px; }
+.pe-options-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:700px){ .pe-options-grid{ grid-template-columns:1fr; } }
+.pe-group{
+  grid-column:1 / -1; margin:14px 0 2px; font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--sand);
+}
+.pe-group:first-child{ margin-top:0; }
+.pe-input{ position:absolute; opacity:0; width:1px; height:1px; margin:0; pointer-events:none; }
+.pe-option{ position:relative; align-items:center; }
+.pe-option .text{ font-size:15px; }
+.pe-option:has(.pe-input:focus-visible),
+.pe-service:has(.pe-input:focus-visible),
+.pe-scale-item:has(.pe-input:focus-visible){ outline:2px solid var(--sand); outline-offset:3px; }
+.pe-option.is-selected .letter{ color:var(--charcoal); background:var(--sand); }
+.pe-option .letter{
+  width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; padding:0;
+  border:1px solid rgba(201,193,180,0.45); transition:background .2s ease, color .2s ease;
+}
+.pe-option{ grid-template-columns:28px 1fr auto; }
+.pe-tick{ width:16px; height:16px; border:1px solid var(--hairline-strong); position:relative; }
+.pe-option.is-selected .pe-tick{ border-color:var(--sand); background:var(--sand); }
+.pe-option.is-selected .pe-tick::after{
+  content:""; position:absolute; left:5px; top:1px; width:4px; height:9px;
+  border:solid var(--charcoal); border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+
+.pe-other, .pe-sub{ margin-top:14px; }
+.pe-date-approx{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.pe-date-approx[hidden], .pe-other[hidden], .pe-sub[hidden]{ display:none; }
+.pe-text input, .pe-text textarea{ font-size:18px; }
+.pe-text textarea{ min-height:170px; }
+.form-field input[type="date"]{ color-scheme:dark; min-height:50px; }
+.pe-count{ margin:8px 0 0; text-align:right; font-size:12px; color:var(--slate); }
+
+/* Service cards */
+.pe-services{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.pe-service{
+  position:relative; display:flex; flex-direction:column; gap:8px; cursor:pointer;
+  border:1px solid var(--hairline-strong); padding:22px 20px; background:transparent;
+  transition:border-color .2s ease, background .2s ease, transform .25s var(--ease);
+}
+.pe-service:hover{ border-color:var(--sand); transform:translateY(-2px); }
+.pe-service.is-selected{ border-color:var(--sand); background:rgba(201,193,180,0.07); }
+.pe-service.is-unsure{ grid-column:1 / -1; }
+.pe-service-head{ display:flex; align-items:center; gap:12px; }
+.pe-service .letter{ font-size:12px; letter-spacing:0.12em; color:var(--sand); font-weight:700; }
+.pe-service-name{ font-size:15px; letter-spacing:0.18em; font-weight:700; color:var(--stone); }
+.pe-service-price{ font-size:26px; font-weight:700; color:var(--sand); letter-spacing:-0.01em; }
+.pe-service-summary{ font-size:14px; color:var(--stone); line-height:1.45; }
+.pe-service-price small{ font-size:12px; font-weight:400; letter-spacing:0.08em; text-transform:uppercase; color:var(--stone-dim); }
+.pe-service-desc{ font-size:13px; color:var(--stone-dim); line-height:1.5; }
+@media (max-width:860px){ .pe-services{ grid-template-columns:1fr; } }
+
+/* Scale 1-10 */
+.pe-scale-row{ display:grid; grid-template-columns:repeat(10,1fr); gap:6px; }
+.pe-scale-item{
+  position:relative; cursor:pointer; text-align:center; padding:14px 0; border:1px solid var(--hairline-strong);
+  font-weight:700; color:var(--stone-dim); transition:border-color .2s ease, background .2s ease, color .2s ease;
+}
+.pe-scale-item:hover{ border-color:var(--sand); color:var(--stone); }
+.pe-scale-item.is-selected{ background:var(--sand); border-color:var(--sand); color:var(--charcoal); }
+.pe-scale-labels{ display:flex; justify-content:space-between; gap:16px; margin-top:10px; font-size:12px; color:var(--slate); }
+.pe-scale-labels span:last-child{ text-align:right; }
+@media (max-width:520px){
+  .pe-scale-row{ grid-template-columns:repeat(5,1fr); }
+}
+
+/* Consent */
+.pe-consent .check-row{ max-width:62ch; font-size:15px; color:var(--stone); margin-top:18px; }
+.pe-consent .check-row:first-child{ margin-top:0; }
+.pe-consent input{ width:18px; height:18px; }
+.pe-consent a{ color:var(--sand); text-decoration:underline; }
+.pe-consent .req{ color:var(--sand); font-size:13px; }
+.pe-consent .pe-help{ margin:18px 0 0; font-size:13px; }
+
+/* Handoff note */
+.pe-note{ margin-top:28px; padding:20px 22px; border:1px solid var(--hairline-strong); background:rgba(74,90,70,0.14); max-width:60ch; }
+.pe-note p{ margin:0 0 8px; font-size:14px; }
+.pe-note-title{ color:var(--sand) !important; font-size:11px !important; letter-spacing:0.16em; text-transform:uppercase; font-weight:700; }
+
+/* Review */
+.pe-review-section{ font-size:12px; letter-spacing:0.16em; color:var(--sand); margin:34px 0 4px; }
+.pe-review-list{ margin:0; }
+.pe-review-item{
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto; gap:16px; align-items:start;
+  padding:14px 0; border-bottom:1px solid var(--hairline);
+}
+.pe-review-item dt{ font-size:13px; color:var(--stone-dim); }
+.pe-review-item dd{ margin:0; font-size:15px; color:var(--stone); overflow-wrap:anywhere; }
+.pe-review-edit .btn{ padding:0; font-size:11px; }
+@media (max-width:700px){
+  .pe-review-item{ grid-template-columns:1fr auto; }
+  .pe-review-item dt{ grid-column:1 / -1; }
+}
+.pe-submit-error{ margin-top:28px; }
+.pe-submit-error p{ margin:0 0 12px; color:var(--sand); }
+
+/* Completion */
+.pe-done .pe-title{ font-size:clamp(30px,4.6vw,50px); }
+.pe-reference{ display:inline-flex; flex-direction:column; gap:4px; margin:12px 0 22px; padding:16px 20px; border:1px solid var(--sand); }
+.pe-reference span{ font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--stone-dim); }
+.pe-reference strong{ font-size:clamp(16px,4.6vw,20px); white-space:nowrap; letter-spacing:0.08em; color:var(--stone); font-variant-numeric:tabular-nums; }
+.pe-signoff{ margin-top:22px; font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:var(--sand); }
+
+/* System Check hand-off panel (used on the System Check results screen) */
+.sc-enquiry-handoff .check-row{ color:var(--stone); }
+
+@media (max-width:640px){
+  .pe-card .sc-nav{ flex-direction:column-reverse; align-items:stretch; }
+  .pe-card .sc-nav .btn-row{ flex-direction:column-reverse; align-items:stretch; }
+  .pe-card .sc-nav .btn{ width:100%; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .pe-stage, .pe-shake{ animation:none !important; }
+  .pe-service:hover{ transform:none; }
+}
