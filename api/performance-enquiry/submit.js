@@ -7,12 +7,15 @@
  * 2. Full server-side validation against the shared questionnaire definition.
  * 3. Store in Supabase BEFORE any email (duplicate-safe via idempotency key).
  * 4. Send the business notification + respondent acknowledgement, record status.
- * 5. Only report success once the enquiry is safely stored (or, if the database
+ * 5. After replying, send the internal enquiry analysis email in the background
+ *    (Claude when ANTHROPIC_API_KEY is set, otherwise rule-based).
+ * 6. Only report success once the enquiry is safely stored (or, if the database
  *    is unavailable, once the business notification has been accepted).
  */
 
 const enquiry = require('../../lib/performance-enquiry');
 const services = require('../../lib/enquiry-services');
+const { waitUntil } = require('@vercel/functions');
 
 const MAX_BODY_BYTES = 64 * 1024;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
@@ -71,6 +74,16 @@ function readBody(req) {
     });
     req.on('error', reject);
   });
+}
+
+/**
+ * Keep the function alive for work that runs after the response is sent
+ * (Vercel waitUntil). Outside Vercel the promise simply runs to completion.
+ */
+function inBackground(promise) {
+  const p = promise.catch((e) => console.error('performance_enquiry background task failed', e && e.message));
+  try { waitUntil(p); } catch (e) { /* not on Vercel */ }
+  return p;
 }
 
 function json(res, status, body) {
@@ -163,7 +176,9 @@ async function handler(req, res) {
           acknowledgement_status: 'pending',
           notification_attempts: 0,
           acknowledgement_attempts: 0,
-          nexus_attempts: 0
+          nexus_attempts: 0,
+          analysis_status: 'pending',
+          analysis_attempts: 0
         });
         try {
           await services.deliver(row, { db: db, mail: mail });
@@ -171,8 +186,11 @@ async function handler(req, res) {
           // Stored safely; the retry job will pick this up.
           console.error('performance_enquiry delivery error', e && e.message);
         }
+        json(res, 200, { ok: true, reference: stored.reference, type: v.value.type, duplicate: false });
+        inBackground(services.deliverAnalysis(row, { db: db, mail: mail }));
+        return;
       }
-      json(res, 200, { ok: true, reference: stored.reference, type: v.value.type, duplicate: Boolean(stored.duplicate) });
+      json(res, 200, { ok: true, reference: stored.reference, type: v.value.type, duplicate: true });
       return;
     }
     // Database failed: fall through to email-only so the enquiry is not lost.
@@ -184,12 +202,15 @@ async function handler(req, res) {
     json(res, 503, { ok: false, error: GENERIC_ERROR });
     return;
   }
-  const patch = await services.deliver(Object.assign({}, record, {
-    notification_status: 'pending', acknowledgement_status: 'pending', nexus_sync_status: 'not_configured'
-  }), { db: null, mail: mail, nexus: null });
+  const emailOnly = Object.assign({}, record, {
+    notification_status: 'pending', acknowledgement_status: 'pending', nexus_sync_status: 'not_configured',
+    analysis_status: 'pending', analysis_attempts: 0
+  });
+  const patch = await services.deliver(emailOnly, { db: null, mail: mail, nexus: null });
   if (patch.notification_status === 'sent') {
     console.warn('performance_enquiry delivered by email only (database unavailable)', record.reference);
     json(res, 200, { ok: true, reference: record.reference, type: v.value.type, duplicate: false });
+    inBackground(services.deliverAnalysis(emailOnly, { db: null, mail: mail }));
     return;
   }
   json(res, 502, { ok: false, error: GENERIC_ERROR });
