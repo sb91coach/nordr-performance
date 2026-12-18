@@ -26,9 +26,15 @@ create index if not exists site_events_time on public.site_events (created_at de
 create index if not exists site_events_name_time on public.site_events (event_name, created_at desc);
 
 alter table public.site_events enable row level security;
-drop policy if exists site_events_admin_select on public.site_events;
-create policy site_events_admin_select on public.site_events for select to authenticated using (public.is_nordr_admin());
-grant select on table public.site_events to authenticated;
+do $$
+begin
+  if to_regprocedure('public.is_nordr_admin()') is not null then
+    execute 'drop policy if exists site_events_admin_select on public.site_events';
+    execute 'create policy site_events_admin_select on public.site_events for select to authenticated using (public.is_nordr_admin())';
+    execute 'grant select on table public.site_events to authenticated';
+  end if;
+end;
+$$;
 grant select, insert, delete on table public.site_events to service_role;
 grant usage on all sequences in schema public to service_role;
 
