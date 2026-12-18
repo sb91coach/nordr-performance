@@ -4,7 +4,7 @@
   "private": true,
   "description": "NORDR Performance static website and System Check backend",
   "engines": {
-    "node": "20.x"
+    "node": "24.x"
   },
   "scripts": {
     "test": "node tests/system-check-engine.test.js && node tests/admin-smoke.test.js && node tests/performance-enquiry.test.js",
