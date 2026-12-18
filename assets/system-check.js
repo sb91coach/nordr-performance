@@ -721,11 +721,70 @@
               '<button type="button" class="btn btn-ghost" id="sc-restart">Start again</button>' +
             '</div>' +
           '</div>' +
+          enquiryHandoffHtml(state) +
         '</div>' +
       '</section>';
 
     el('sc-print').addEventListener('click', function () { window.print(); });
     bindRestart('sc-restart');
+    bindEnquiryHandoff(state);
+  }
+
+  // Optional route from the System Check into a Performance Enquiry.
+  // Nothing is transferred unless the respondent ticks the permission box.
+  var HANDOFF_KEY = 'nordrEnquiryHandoff';
+
+  function enquiryHandoffHtml(state) {
+    var canShare = !!state.submissionId;
+    return '<div class="sc-panel sc-enquiry-handoff no-print" style="margin-top:28px;">' +
+      '<p class="eyebrow">Next step</p>' +
+      '<h2 style="font-size:clamp(20px,2.8vw,26px);">Continue to a performance enquiry</h2>' +
+      '<p style="margin-top:14px;max-width:58ch;">If you would like to discuss support, a short enquiry tells us about your objectives, scope and timing.</p>' +
+      (canShare
+        ? '<label class="check-row" style="margin-top:8px;"><input type="checkbox" id="sc-share-enquiry">' +
+          '<span>Share my System Snapshot and contact details with my enquiry, so I do not need to re-enter them. <em>(Optional)</em></span></label>'
+        : '') +
+      '<div class="btn-row" style="margin-top:24px;">' +
+        '<a class="btn btn-primary" href="/performance-enquiry/?from=system-check" id="sc-to-enquiry"><span>Start a performance enquiry</span></a>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function bindEnquiryHandoff(state) {
+    var link = el('sc-to-enquiry');
+    if (!link) return;
+    link.addEventListener('click', function () {
+      var box = el('sc-share-enquiry');
+      try {
+        if (box && box.checked && state.submissionId && state.snapshot) {
+          var snap = state.snapshot;
+          var dims = {};
+          DIMENSIONS.forEach(function (d) {
+            var x = snap.dimensions && snap.dimensions[d];
+            if (x) dims[d] = { status: x.status, confidence: x.confidence };
+          });
+          var c = state.contact || {};
+          sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({
+            consent: true,
+            consentAt: new Date().toISOString(),
+            submissionId: state.submissionId,
+            contact: {
+              first_name: c.first_name || '',
+              last_name: c.last_name || '',
+              work_email: c.work_email || '',
+              organisation: c.organisation || '',
+              role: c.role || ''
+            },
+            summary: {
+              dimensions: dims,
+              priorities: (snap.priorities || []).map(function (p) { return p.question; })
+            }
+          }));
+        } else {
+          sessionStorage.removeItem(HANDOFF_KEY);
+        }
+      } catch (e) { /* storage unavailable: continue without sharing */ }
+    });
   }
 
   function bindRestart(id) {

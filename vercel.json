@@ -9,6 +9,18 @@
     "api/admin/config.js": {
       "memory": 128,
       "maxDuration": 5
+    },
+    "api/performance-enquiry/submit.js": {
+      "memory": 256,
+      "maxDuration": 30
+    },
+    "api/performance-enquiry/retry.js": {
+      "memory": 256,
+      "maxDuration": 60
+    },
+    "api/performance-enquiry/nexus-export.js": {
+      "memory": 256,
+      "maxDuration": 15
     }
   },
   "rewrites": [
@@ -21,16 +33,34 @@
     {
       "source": "/admin",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     },
     {
       "source": "/admin/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/performance-enquiry/retry",
+      "schedule": "0 8 * * *"
     }
   ]
 }
