@@ -7,8 +7,10 @@
     "node": "24.x"
   },
   "scripts": {
-    "test": "node tests/system-check-engine.test.js && node tests/admin-smoke.test.js && node tests/performance-enquiry.test.js",
-    "dev": "node scripts/dev-server.js"
+    "test": "node tests/system-check-engine.test.js && node tests/admin-smoke.test.js && node tests/performance-enquiry.test.js && node tests/publications.test.js",
+    "dev": "node scripts/dev-server.js",
+    "build:publications": "node scripts/build-publications.js",
+    "check:publications": "node scripts/build-publications.js --check"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.115.0"

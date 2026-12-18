@@ -23,6 +23,13 @@
       "maxDuration": 15
     }
   },
+  "redirects": [
+    {
+      "source": "/publications/compounding-trust",
+      "destination": "/publications/understand-the-human",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/admin/leads/:id",
