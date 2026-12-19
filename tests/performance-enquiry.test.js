@@ -734,8 +734,30 @@ test('site: no secrets in browser files; settings loaded before questions', () =
 
 test('site: every public page links to the enquiry', () => {
   const root = path.join(__dirname, '..');
-  ['index.html', 'approach/index.html', 'system-check/index.html', 'contact/index.html', 'privacy/index.html', '404.html']
+  ['index.html', 'coaching/index.html', 'consultancy/index.html', 'approach/index.html', 'system-check/index.html', 'contact/index.html', 'privacy/index.html', '404.html']
     .forEach((f) => assert(fs.readFileSync(path.join(root, f), 'utf8').includes('/performance-enquiry/'), f));
+});
+
+test('site: every public page links to Coaching and Consultancy in nav and footer', () => {
+  const root = path.join(__dirname, '..');
+  ['index.html', 'coaching/index.html', 'consultancy/index.html', 'approach/index.html', 'system-check/index.html', 'contact/index.html',
+    'privacy/index.html', '404.html', 'performance-enquiry/index.html', 'publications/index.html', 'publications/understand-the-human/index.html']
+    .forEach((f) => {
+      const html = fs.readFileSync(path.join(root, f), 'utf8');
+      assert((html.match(/href="\/coaching\/"/g) || []).length >= 3, `${f} links to Coaching`);
+      assert((html.match(/href="\/consultancy\/"/g) || []).length >= 3, `${f} links to Consultancy`);
+    });
+});
+
+test('site: coaching page tiers match the enquiry settings and deep-link into the enquiry', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'coaching/index.html'), 'utf8');
+  Q.SETTINGS.coachingServices.filter((s) => s.price).forEach((s) => {
+    assert(html.includes(`>${s.name}</p>`), `${s.name} tier shown`);
+    assert(html.includes(`£${s.price}</span>`), `${s.name} price £${s.price} shown`);
+    assert(html.includes(`/performance-enquiry/?for=coaching&amp;tier=${s.value}`), `${s.name} links to enquiry with tier`);
+  });
+  const js = fs.readFileSync(path.join(__dirname, '..', 'assets/performance-enquiry.js'), 'utf8');
+  assert(/entryPrefill\(\);/.test(js) && js.includes("coaching: 'individual_coaching'") && js.includes("consultancy: 'organisational_consultancy'"), 'enquiry reads ?for= and ?tier=');
 });
 
 // ------------------------------------------------------------------ Runner
