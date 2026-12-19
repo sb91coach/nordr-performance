@@ -16,7 +16,27 @@ function createFakeServices() {
     webhooks: [],
     failEmails: false,
     failDb: false,
-    rpcCalls: 0
+    rpcCalls: 0,
+    // Simulates a database where migration 008 (analysis columns) has been run.
+    analysisColumns: true,
+    // Fake Anthropic Messages API: 'ok' | 'refusal' | 'error'
+    aiMode: 'ok',
+    aiRequests: [],
+    aiDelayMs: 0
+  };
+
+  const AI_RESULT = {
+    headline: 'AI headline: wants a structured plan for P Company.',
+    priority: 'High',
+    priority_reason: 'Wants to start within a month and the budget fits.',
+    overview: 'An infantry soldier preparing for selection.',
+    goals: ['Pass P Company comfortably'],
+    constraints: ['Shift work'],
+    fit: { recommendation: 'PRECISION (£159/month).', rationale: 'Shift work needs frequent changes.', budget_alignment: 'Budget of £150-£200 covers PRECISION.' },
+    flags: [],
+    next_steps: ['Email within 2 working days.', 'Book a call.'],
+    call_questions: ['How far ahead do you know your shifts?'],
+    suggested_message: 'Hi Alex, thanks for your enquiry.'
   };
 
   function send(res, status, body) {
@@ -37,7 +57,7 @@ function createFakeServices() {
     const row = Object.assign({
       id: crypto.randomUUID(), status: 'new', notification_attempts: 0, acknowledgement_attempts: 0, nexus_attempts: 0,
       created_at: new Date().toISOString(), _created: Date.now()
-    }, payload);
+    }, state.analysisColumns ? { analysis_status: 'pending', analysis_attempts: 0 } : {}, payload);
     row.email = payload.email.toLowerCase();
     // Like the real function: only link a System Check we can verify. The fake has none.
     row.system_check_submission_id = null;
@@ -59,6 +79,17 @@ function createFakeServices() {
         state.emails.push({ headers: req.headers, body: body });
         return send(res, 200, { id: 'em_' + state.emails.length });
       }
+      if (url.pathname === '/v1/messages') {
+        state.aiRequests.push({ headers: req.headers, body: body, query: url.search });
+        if (state.aiMode === 'error') return send(res, 500, { type: 'error', error: { type: 'api_error', message: 'Simulated AI outage' } });
+        const refusal = state.aiMode === 'refusal';
+        return setTimeout(() => send(res, 200, {
+          id: 'msg_fake', type: 'message', role: 'assistant', model: body.model,
+          content: refusal ? [] : [{ type: 'text', text: JSON.stringify(AI_RESULT) }],
+          stop_reason: refusal ? 'refusal' : 'end_turn', stop_sequence: null,
+          usage: { input_tokens: 1200, output_tokens: 400 }
+        }), state.aiDelayMs || 0);
+      }
       if (url.pathname === '/nexus') {
         state.webhooks.push({ headers: req.headers, body: body, raw: raw });
         return send(res, 200, { ok: true });
@@ -72,13 +103,19 @@ function createFakeServices() {
         const idEq = url.searchParams.get('id');
         if (req.method === 'PATCH' && idEq) {
           const row = state.rows.find((r) => 'eq.' + r.id === idEq);
+          if (!state.analysisColumns && Object.keys(body).some((k) => k.startsWith('analysis'))) {
+            return send(res, 400, { code: 'PGRST204', message: "Could not find the 'analysis' column" });
+          }
           if (row) Object.assign(row, body);
           return send(res, 204);
         }
         if (req.method === 'GET') {
           let rows = state.rows.slice();
-          if (url.searchParams.get('or')) {
-            rows = rows.filter((r) => ['pending', 'failed'].includes(r.notification_status) || ['pending', 'failed'].includes(r.acknowledgement_status) || ['pending', 'failed'].includes(r.nexus_sync_status));
+          const or = url.searchParams.get('or');
+          if (or) {
+            if (or.includes('analysis_status') && !state.analysisColumns) return send(res, 400, { code: '42703', message: 'column performance_enquiries.analysis_status does not exist' });
+            const out = (v) => ['pending', 'failed'].includes(v);
+            rows = rows.filter((r) => out(r.notification_status) || out(r.acknowledgement_status) || out(r.nexus_sync_status) || (or.includes('analysis_status') && out(r.analysis_status)));
           }
           const createdGt = url.searchParams.get('created_at');
           if (createdGt && createdGt.startsWith('gt.')) rows = rows.filter((r) => r.created_at > createdGt.slice(3));

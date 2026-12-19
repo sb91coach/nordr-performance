@@ -13,6 +13,8 @@
     "check:publications": "node scripts/build-publications.js --check"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.115.0"
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@supabase/supabase-js": "^2.115.0",
+    "@vercel/functions": "^4.0.5"
   }
 }

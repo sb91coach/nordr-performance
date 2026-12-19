@@ -341,9 +341,25 @@ function envFor(extra) {
     ENQUIRY_FROM_EMAIL: 'NORDR Performance <enquiries@nordrperformance.com>',
     CRON_SECRET: 'cron-secret',
     NEXUS_ENQUIRY_WEBHOOK_URL: null,
-    NEXUS_ENQUIRY_WEBHOOK_SECRET: null
+    NEXUS_ENQUIRY_WEBHOOK_SECRET: null,
+    // Analysis email is covered by its own tests below.
+    ENQUIRY_ANALYSIS: 'off',
+    ANTHROPIC_API_KEY: null,
+    ANTHROPIC_BASE_URL: 'http://127.0.0.1:' + fakePort,
+    ENQUIRY_ANALYSIS_MODEL: null
   }, extra || {});
 }
+
+async function waitFor(check, ms) {
+  const end = Date.now() + (ms || 8000);
+  while (Date.now() < end) {
+    if (check()) return true;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  throw new Error('timed out waiting');
+}
+
+const analysisEmails = (ref) => fake.state.emails.filter((e) => /Enquiry analysis/.test(e.body.subject) && (!ref || e.body.subject.includes(ref)));
 
 test('E2E: individual enquiry is stored, then both emails sent with correct reply-to', async () => {
   await withEnv(envFor(), async () => {
@@ -490,6 +506,216 @@ test('E2E: NEXUS export endpoint is disabled until a token is set, then authenti
     assert.strictEqual(r.status, 200);
     assert.strictEqual(r.body.schema, 'nordr.performance_enquiry');
     assert(r.body.items.length >= 1);
+  });
+});
+
+// ------------------------------------------------------- Enquiry analysis
+
+const analysis = require('../lib/enquiry-analysis');
+const NOW = new Date('2026-12-18T12:00:00Z');
+function rowFrom(answers, extra) {
+  const v = enquiry.validateSubmission(body(answers));
+  assert(v.ok, v.error);
+  return Object.assign(enquiry.buildRecord(v.value, { reference: 'NE-C-261218-TEST1', submittedAt: NOW.toISOString(), ipHash: null }), extra || {});
+}
+
+test('analysis (rules): shift worker with a longer-range event fits PRECISION within budget', () => {
+  const an = analysis.ruleBasedAnalysis(rowFrom(individualAnswers()), NOW);
+  assert.strictEqual(an.source, 'rules');
+  assert(/^PRECISION \(£159\/month\)/.test(an.fit.recommendation), an.fit.recommendation);
+  assert(/matches their own choice/.test(an.fit.recommendation));
+  assert(/covers PRECISION/.test(an.fit.budget_alignment));
+  assert(an.goals.some((g) => /P Company/.test(g)));
+  assert(an.constraints.some((c) => /Shift work/i.test(c)));
+  assert(an.next_steps[0].startsWith('Contact Alex by email'));
+  assert(/weekday evenings/i.test(an.next_steps[0]));
+  assert.strictEqual(an.priority, 'Medium');
+  assert(an.suggested_message.includes('NE-C-261218-TEST1'));
+});
+
+test('analysis (rules): event soon suggests EDGE and flags a tight budget', () => {
+  const an = analysis.ruleBasedAnalysis(rowFrom(individualAnswers({ B07b: { mode: 'exact', value: '2027-01-15' }, B22: 'under_100', B21: 'edge', B23: 'immediately' })), NOW);
+  assert(/^EDGE/.test(an.fit.recommendation), an.fit.recommendation);
+  assert(an.flags.some((f) => /Event is only about 4 weeks away/.test(f)), an.flags.join('|'));
+  assert(an.flags.some((f) => /Budget is below the suggested tier/.test(f)));
+  assert(/within 24 hours/.test(an.next_steps[0]));
+});
+
+test('analysis (rules): regular hours, no event suggests BASE; health mention is flagged', () => {
+  const an = analysis.ruleBasedAnalysis(rowFrom(individualAnswers({
+    B04: 'regular_working_hours', B07: 'no', B15: ['lack_of_training_structure'], B09: 'recreationally_active', B21: 'unsure',
+    B25: 'I had knee surgery last year.'
+  })), NOW);
+  assert(/^BASE/.test(an.fit.recommendation), an.fit.recommendation);
+  assert(/guidance on the tier/.test(an.fit.recommendation));
+  assert(an.flags.some((f) => /injury or health/.test(f)));
+});
+
+test('analysis (rules): organisational briefing covers engagement, decision maker and sensitive data', () => {
+  const row = rowFrom(orgAnswers({ C14: ['injury_and_absence_information'], C27: 'yes' }), { reference: 'NE-O-261218-TEST2' });
+  const an = analysis.ruleBasedAnalysis(row, NOW);
+  assert(/Defined consultancy project/.test(an.fit.recommendation));
+  assert(an.flags.some((f) => /not the budget holder/.test(f)));
+  assert(an.flags.some((f) => /anonymised or aggregated/.test(f)));
+  assert(an.flags.some((f) => /other providers/.test(f)));
+  assert(an.headline.startsWith('Example Fire and Rescue'));
+  assert(/telephone/.test(an.next_steps[0]));
+});
+
+test('analysis: data sent to the model leaves out email, phone and full name', () => {
+  const row = rowFrom(orgAnswers());
+  const text = analysis.enquiryForModel(row);
+  assert(!text.includes('jordan.lee@service.example'));
+  assert(!text.includes('7700 900123'));
+  assert(!text.includes('Jordan Lee'));
+  assert(text.includes('First name: Jordan'));
+  assert(text.includes('C09.'));
+});
+
+test('analysis email: internal-only notice, escaping, both formats', () => {
+  const row = rowFrom(individualAnswers({ B08: '<script>alert(1)</script>' }));
+  const an = analysis.ruleBasedAnalysis(row, NOW);
+  const m = analysis.renderAnalysisEmail(row, an);
+  assert.strictEqual(m.subject, 'NORDR | Enquiry analysis: Alex Morgan (NE-C-261218-TEST1)');
+  assert(m.html.includes('not sent to the respondent'));
+  assert(!m.html.includes('<script>alert(1)'));
+  assert(m.text.includes('NEXT STEPS'));
+  assert(m.text.includes('Rule-based analysis'));
+});
+
+test('E2E analysis (no API key): rule-based analysis email follows the alert, to the NORDR inbox only', async () => {
+  await withEnv(envFor({ ENQUIRY_ANALYSIS: null }), async () => {
+    fake.state.emails = [];
+    const res = await post(sitePort, '/api/performance-enquiry/submit', body(individualAnswers({ A02: 'an1@example.com' })), { 'X-Forwarded-For': freshIp() });
+    assert.strictEqual(res.status, 200);
+    await waitFor(() => analysisEmails(res.body.reference).length === 1);
+    const subjects = fake.state.emails.map((e) => e.body.subject);
+    assert.strictEqual(subjects[0], 'NORDR | New Individual Coaching Enquiry');
+    assert(/Enquiry analysis/.test(subjects[2]));
+    const a = analysisEmails(res.body.reference)[0];
+    assert.deepStrictEqual(a.body.to, ['contact@nordrperformance.com']);
+    assert(!a.body.reply_to, 'no reply-to the respondent on the internal analysis');
+    assert(a.headers['idempotency-key'].endsWith('-analysis'));
+    const row = fake.state.rows.find((r) => r.reference === res.body.reference);
+    await waitFor(() => row.analysis_status === 'sent');
+    assert.strictEqual(row.analysis_source, 'rules');
+    assert.strictEqual(row.analysis_attempts, 1);
+    assert(row.analysis.headline);
+    assert.strictEqual(fake.state.aiRequests.length, 0);
+  });
+});
+
+test('E2E analysis (Claude): request uses Opus 5.5, structured output, fallbacks; no contact details sent', async () => {
+  await withEnv(envFor({ ENQUIRY_ANALYSIS: null, ANTHROPIC_API_KEY: 'sk-ant-test' }), async () => {
+    fake.state.aiRequests = [];
+    fake.state.aiMode = 'ok';
+    const res = await post(sitePort, '/api/performance-enquiry/submit', body(individualAnswers({ A02: 'an2@example.com', D02: 'telephone', D02a: '+44 7700 900999' })), { 'X-Forwarded-For': freshIp() });
+    assert.strictEqual(res.status, 200);
+    const row = fake.state.rows.find((r) => r.reference === res.body.reference);
+    await waitFor(() => row.analysis_status === 'sent');
+    assert.strictEqual(row.analysis_source, 'claude');
+    const req = fake.state.aiRequests[0];
+    assert.strictEqual(req.body.model, 'claude-opus-5-5');
+    assert.strictEqual(req.body.fallbacks, 'default');
+    assert(/server-side-fallback-2026-07-01/.test(req.headers['anthropic-beta']));
+    assert.strictEqual(req.body.output_config.effort, 'medium');
+    assert.strictEqual(req.body.output_config.format.type, 'json_schema');
+    assert(!('thinking' in req.body) || req.body.thinking.type !== 'disabled');
+    const sent = JSON.stringify(req.body);
+    assert(!sent.includes('an2@example.com') && !sent.includes('900999') && !sent.includes('Alex Morgan'));
+    const a = analysisEmails(res.body.reference)[0];
+    assert(a.body.html.includes('AI headline'));
+    assert(a.body.text.includes('Written by Claude (claude-opus-5-5)'));
+  });
+});
+
+test('E2E analysis (Claude down or declines): falls back to the rule-based analysis', async () => {
+  for (const mode of ['error', 'refusal']) {
+    await withEnv(envFor({ ENQUIRY_ANALYSIS: null, ANTHROPIC_API_KEY: 'sk-ant-test' }), async () => {
+      fake.state.aiMode = mode;
+      const res = await post(sitePort, '/api/performance-enquiry/submit', body(orgAnswers({ A02: 'an-' + mode + '@example.com' })), { 'X-Forwarded-For': freshIp() });
+      assert.strictEqual(res.status, 200);
+      const row = fake.state.rows.find((r) => r.reference === res.body.reference);
+      await waitFor(() => row.analysis_status === 'sent', 10000);
+      assert.strictEqual(row.analysis_source, 'rules', mode);
+      assert(/Claude was unavailable/.test(analysisEmails(res.body.reference)[0].body.text), mode);
+    });
+  }
+  fake.state.aiMode = 'ok';
+});
+
+test('E2E analysis: failed send is retried by the daily job without asking the AI again', async () => {
+  await withEnv(envFor({ ENQUIRY_ANALYSIS: null, ANTHROPIC_API_KEY: 'sk-ant-test' }), async () => {
+    fake.state.aiDelayMs = 150;
+    const res = await post(sitePort, '/api/performance-enquiry/submit', body(individualAnswers({ A02: 'an3@example.com' })), { 'X-Forwarded-For': freshIp() });
+    const row = fake.state.rows.find((r) => r.reference === res.body.reference);
+    // Fail only the analysis email (the alert and acknowledgement were sent before the reply).
+    fake.state.failEmails = true;
+    await waitFor(() => row.analysis_status === 'failed');
+    fake.state.failEmails = false;
+    fake.state.aiDelayMs = 0;
+    const aiCalls = () => fake.state.aiRequests.filter((q) => JSON.stringify(q.body).includes(res.body.reference)).length;
+    assert.strictEqual(aiCalls(), 1);
+    row.created_at = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const r = await get(sitePort, '/api/performance-enquiry/retry', { Authorization: 'Bearer cron-secret' });
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual(row.analysis_status, 'sent');
+    assert.strictEqual(row.analysis_attempts, 2);
+    assert.strictEqual(aiCalls(), 1, 'stored analysis reused');
+  });
+});
+
+test('E2E analysis: works before migration 008 is run (sent once, never resent by retry)', async () => {
+  await withEnv(envFor({ ENQUIRY_ANALYSIS: null }), async () => {
+    fake.state.analysisColumns = false;
+    try {
+      fake.state.failEmails = false;
+      const res = await post(sitePort, '/api/performance-enquiry/submit', body(individualAnswers({ A02: 'an4@example.com' })), { 'X-Forwarded-For': freshIp() });
+      assert.strictEqual(res.status, 200);
+      await waitFor(() => analysisEmails(res.body.reference).length === 1);
+      const row = fake.state.rows.find((r) => r.reference === res.body.reference);
+      assert.strictEqual(row.notification_status, 'sent');
+      assert(!('analysis_status' in row));
+      row.notification_status = 'failed';
+      row.created_at = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+      const r = await get(sitePort, '/api/performance-enquiry/retry', { Authorization: 'Bearer cron-secret' });
+      assert.strictEqual(r.status, 200);
+      assert.strictEqual(row.notification_status, 'sent');
+      assert.strictEqual(analysisEmails(res.body.reference).length, 1);
+    } finally {
+      fake.state.analysisColumns = true;
+    }
+  });
+});
+
+test('E2E analysis: off switch and duplicates send no analysis', async () => {
+  await withEnv(envFor({ ENQUIRY_ANALYSIS: 'off' }), async () => {
+    const res = await post(sitePort, '/api/performance-enquiry/submit', body(individualAnswers({ A02: 'an5@example.com' })), { 'X-Forwarded-For': freshIp() });
+    await new Promise((r) => setTimeout(r, 200));
+    assert.strictEqual(analysisEmails(res.body.reference).length, 0);
+  });
+  await withEnv(envFor({ ENQUIRY_ANALYSIS: null }), async () => {
+    const b = body(individualAnswers({ A02: 'an6@example.com' }));
+    const ip = freshIp();
+    const first = await post(sitePort, '/api/performance-enquiry/submit', b, { 'X-Forwarded-For': ip });
+    await waitFor(() => analysisEmails(first.body.reference).length === 1);
+    await post(sitePort, '/api/performance-enquiry/submit', b, { 'X-Forwarded-For': ip });
+    await new Promise((r) => setTimeout(r, 200));
+    assert.strictEqual(analysisEmails(first.body.reference).length, 1);
+  });
+});
+
+test('E2E analysis: database outage still sends the analysis after the alert', async () => {
+  await withEnv(envFor({ ENQUIRY_ANALYSIS: null }), async () => {
+    fake.state.failDb = true;
+    try {
+      const before = analysisEmails().length;
+      const res = await post(sitePort, '/api/performance-enquiry/submit', body(orgAnswers({ A02: 'an7@example.com' })), { 'X-Forwarded-For': freshIp() });
+      assert.strictEqual(res.status, 200);
+      await waitFor(() => analysisEmails().length === before + 1);
+    } finally {
+      fake.state.failDb = false;
+    }
   });
 });
 

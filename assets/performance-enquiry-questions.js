@@ -37,7 +37,7 @@
   'use strict';
 
   var VERSION = 'performance-enquiry-v1';
-  var PRIVACY_NOTICE_VERSION = '2026-12-v2';
+  var PRIVACY_NOTICE_VERSION = '2026-12-v3';
 
   function slug(label) {
     return String(label).toLowerCase()
