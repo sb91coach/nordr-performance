@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website | NORDR Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+<div class="admin-shell">
+  <header class="admin-top">
+    <div class="admin-top-inner">
+      <a class="admin-brand" href="/admin">
+        <img src="/assets/logo.png" alt="">
+        <span>NORDR Admin</span>
+      </a>
+      <nav class="admin-nav" aria-label="Admin">
+        <a href="/admin">Overview</a>
+        <a href="/admin/enquiries">Enquiries</a>
+        <a href="/admin/analytics" aria-current="page">Website</a>
+        <a href="/admin/leads">System Check leads</a>
+        <button type="button" class="logout" id="logout-btn">Log out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div id="admin-error" class="loading">Loading…</div>
+    <div id="admin-content" hidden>
+      <p class="admin-kicker">Website activity</p>
+      <h1 class="admin-title">Website analytics</h1>
+      <p class="admin-lede">Visits, time on site and the pages and sections people read. The same figures as the Monday email, for any period.</p>
+      <hr class="rule">
+
+      <div class="toolbar">
+        <div class="field" style="max-width:340px">
+          <label for="f-period">Period</label>
+          <select id="f-period">
+            <option value="7d" selected>Last 7 days</option>
+            <option value="last-week">Last full week (Mon to Sun)</option>
+            <option value="this-week">This week so far</option>
+            <option value="30d">Last 30 days</option>
+            <option value="this-month">This month so far</option>
+            <option value="last-month">Last month</option>
+          </select>
+        </div>
+        <div class="field narrow" style="align-self:end">
+          <button class="btn btn-outline" type="button" id="refresh">Refresh</button>
+        </div>
+      </div>
+      <p class="muted" id="period-label" style="margin:0 0 14px"></p>
+
+      <div class="metric-row" id="metrics"></div>
+      <ul id="highlights" class="an-highlights"></ul>
+
+      <section class="panel">
+        <h2>By day</h2>
+        <div class="table-wrap"><table class="data an"><thead><tr><th>Day</th><th class="num">Visits</th><th class="num">Page views</th><th>Time on site</th></tr></thead><tbody id="t-days"></tbody></table></div>
+      </section>
+
+      <section class="panel">
+        <h2>Time spent by page</h2>
+        <div class="table-wrap"><table class="data an"><thead><tr><th>Page</th><th class="num">Views</th><th class="num">Total time</th><th class="num">Avg per view</th><th class="num">Avg scroll</th></tr></thead><tbody id="t-pages"></tbody></table></div>
+      </section>
+
+      <section class="panel">
+        <h2>Most-read areas</h2>
+        <p class="muted">Time each section was in the middle of the screen while the visitor was active.</p>
+        <div class="table-wrap"><table class="data an"><thead><tr><th>Page › section</th><th class="num">Time</th><th>Share of all time</th></tr></thead><tbody id="t-sections"></tbody></table></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="panel">
+          <h2>Where visits started</h2>
+          <div class="table-wrap"><table class="data an"><thead><tr><th>Landing page</th><th class="num">Visits</th></tr></thead><tbody id="t-entries"></tbody></table></div>
+        </section>
+        <section class="panel">
+          <h2>Where visitors came from</h2>
+          <div class="table-wrap"><table class="data an"><thead><tr><th>Source</th><th class="num">Page views</th></tr></thead><tbody id="t-sources"></tbody></table></div>
+        </section>
+        <section class="panel">
+          <h2>Actions</h2>
+          <div class="table-wrap"><table class="data an"><thead><tr><th></th><th class="num">This period</th><th class="num">Before</th><th class="num">Change</th></tr></thead><tbody id="t-actions"></tbody></table></div>
+        </section>
+        <section class="panel">
+          <h2>Devices and campaigns</h2>
+          <div class="table-wrap"><table class="data an"><thead><tr><th>Device or campaign</th><th class="num">Page views</th></tr></thead><tbody id="t-devices"></tbody></table></div>
+        </section>
+      </div>
+
+      <p class="muted" style="margin-top:24px;line-height:1.6">Cookieless, first-party analytics. A visit is a page view that arrived from outside the site, so one person visiting twice counts twice. Time only counts while a page is on screen and in use, and stops after 30 seconds idle. Visitors whose browsers ask not to be tracked are left out. Purchase clicks are intent, not sales. Time tracking started on 19 Dec 2026.</p>
+    </div>
+  </main>
+</div>
+<script type="module" src="/assets/admin-analytics.js"></script>
+</body>
+</html>
