@@ -1,4 +1,4 @@
--- 009 Engaged time for the weekly website report: visits, time on site, time per page
+-- 010 Engaged time for the weekly website report: visits, time on site, time per page
 -- and per page section. Run in the Supabase SQL Editor after 007. Safe to run more than once.
 --
 -- Still anonymous and cookieless: no IP address, user agent, cookie or visitor id.

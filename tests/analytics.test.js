@@ -106,7 +106,7 @@ const vercel = JSON.parse(read('vercel.json'));
 const weekly = vercel.crons.filter((c) => c.path.startsWith('/api/analytics/weekly-report'));
 assert(weekly.length === 2 && weekly.every((c) => c.path.includes('scheduled=1')), 'two scheduled weekly calls');
 assert(weekly.map((c) => c.schedule).sort().join(',') === '0 5 * * 1,0 6 * * 1', 'Mondays at 05:00 and 06:00 UTC (06:00 London in summer and winter)');
-assert(read('supabase/migrations/009_engagement_time.sql').includes('top_sections'), 'time summary in migration 009');
+assert(read('supabase/migrations/010_engagement_time.sql').includes('top_sections'), 'time summary in migration 010');
 assert(read('supabase/migrations/007_site_analytics.sql').includes('site_analytics_summary'), 'summary function in migration');
 
 if (failed) { console.error(`\n${failed} analytics check(s) failed`); process.exit(1); }

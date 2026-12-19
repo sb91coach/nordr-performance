@@ -50,7 +50,7 @@ its hour, so the email arrives between 06:00 and 06:59.
 ## Setup
 
 1. In Supabase SQL Editor run `supabase/migrations/006_publications.sql`, then `007_site_analytics.sql`,
-   then `009_engagement_time.sql` (visits and time). Until 009 is run, page views are still stored
+   then `010_engagement_time.sql` (visits and time). Until 010 is run, page views are still stored
    and the report shows visits and time as 0.
 2. In Vercel environment variables (already needed for enquiries): `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.

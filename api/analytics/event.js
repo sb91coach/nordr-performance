@@ -42,7 +42,7 @@ const ALLOWED_EVENTS = new Set([
 const DEVICES = new Set(['mobile', 'tablet', 'desktop']);
 const MAX_ENGAGED_MS = 30 * 60 * 1000;
 const MAX_SECTIONS = 20;
-// Columns added by migration 009. If it has not been run yet, rows are stored without them.
+// Columns added by migration 010. If it has not been run yet, rows are stored without them.
 const ENGAGEMENT_COLUMNS = ['is_entry', 'engaged_ms', 'sections', 'scroll_pct'];
 
 /** @type {Map<string, number[]>} */
@@ -179,7 +179,7 @@ async function handler(req, res) {
   try {
     stored = await insert(db, row);
     if (!stored && row.event_name !== 'page_engagement') {
-      // Probably migration 009 is not applied yet: keep counting page views without the new columns.
+      // Probably migration 010 is not applied yet: keep counting page views without the new columns.
       const legacy = Object.assign({}, row);
       ENGAGEMENT_COLUMNS.forEach((c) => { delete legacy[c]; });
       stored = await insert(db, legacy);
