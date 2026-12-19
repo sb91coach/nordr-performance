@@ -760,6 +760,129 @@ test('site: coaching page tiers match the enquiry settings and deep-link into th
   assert(/entryPrefill\(\);/.test(js) && js.includes("coaching: 'individual_coaching'") && js.includes("consultancy: 'organisational_consultancy'"), 'enquiry reads ?for= and ?tier=');
 });
 
+// ------------------------------------------------------- Client pipeline
+
+const pipeline = require('../assets/enquiry-pipeline.js');
+const followups = require('../lib/enquiry-followups');
+const SETTINGS = require('../assets/performance-enquiry-settings.js');
+
+function pRow(extra) {
+  return Object.assign({ id: crypto.randomUUID(), reference: 'NE-C-TEST', enquiry_type: 'individual', status: 'new',
+    full_name: 'Alex Morgan', first_name: 'Alex', email: 'alex@example.com', created_at: '2026-12-14T09:00:00Z' }, extra || {});
+}
+
+test('pipeline: follow-up rules pick no-reply, due follow-ups and stale offers only', () => {
+  const now = new Date('2026-12-18T07:00:00Z'); // Friday
+  const rows = [
+    pRow({ reference: 'A', created_at: '2026-12-16T10:00:00Z' }),                                        // new, 2 days old -> no_reply
+    pRow({ reference: 'B', created_at: '2026-12-17T12:00:00Z' }),                                        // new, under 1 working day -> not due
+    pRow({ reference: 'C', status: 'contacted', follow_up_date: '2026-12-18', next_action: 'Call' }),     // follow-up today
+    pRow({ reference: 'D', status: 'contacted', follow_up_date: '2026-12-22' }),                         // future -> not due
+    pRow({ reference: 'E', status: 'proposal_sent', status_changed_at: '2026-12-14T10:00:00Z' }),        // offer 4 days -> chase
+    pRow({ reference: 'F', status: 'proposal_sent', status_changed_at: '2026-12-17T10:00:00Z' }),        // offer 1 day -> not due
+    pRow({ reference: 'G', status: 'converted' }), pRow({ reference: 'H', status: 'nurture' })
+  ];
+  const due = pipeline.dueFollowUps(rows, now);
+  assert.deepStrictEqual(due.map((d) => d.row.reference + ':' + d.kind), ['A:no_reply', 'C:follow_up', 'E:chase_offer']);
+  // Friday evening enquiry is not "late" on Monday 07:00 (weekend skipped).
+  const fri = pRow({ created_at: '2026-12-18T18:00:00Z' });
+  assert.strictEqual(pipeline.dueFollowUps([fri], new Date('2026-12-21T07:00:00Z')).length, 0);
+  assert.strictEqual(pipeline.dueFollowUps([fri], new Date('2026-12-21T19:00:00Z')).length, 1);
+});
+
+test('pipeline: target progress counts wins this month (coaching) and quarter (consultancy)', () => {
+  const now = new Date('2026-12-19T12:00:00Z');
+  const rows = [
+    pRow({ status: 'converted', converted_at: '2026-12-03T10:00:00Z', monthly_value: 159 }),
+    pRow({ status: 'converted', converted_at: '2026-11-28T10:00:00Z', monthly_value: 129 }),
+    pRow({ enquiry_type: 'organisational', status: 'converted', converted_at: '2026-10-05T10:00:00Z' }),
+    pRow({ enquiry_type: 'organisational', status: 'converted', converted_at: '2026-09-30T10:00:00Z' }),
+    pRow({ created_at: '2026-12-10T10:00:00Z' }), pRow({ status: 'spam', created_at: '2026-12-10T10:00:00Z' })
+  ];
+  const t = pipeline.targetProgress(rows, now);
+  assert.strictEqual(t.coaching.won, 1);
+  assert.strictEqual(t.coaching.newMonthly, 159);
+  assert.strictEqual(t.consultancy.won, 1);
+  assert.deepStrictEqual([t.coaching.min, t.coaching.max, t.consultancy.min, t.consultancy.max], [4, 10, 1, 2]);
+  assert.strictEqual(t.enquiriesThisMonth.individual, 3, 'spam excluded');
+});
+
+test('pipeline: offer email uses the tier price and its Stripe link when set', () => {
+  const row = pRow();
+  const noLink = pipeline.offerEmail(row, 'precision');
+  assert(noLink.text.includes('PRECISION at £159 per month'));
+  assert(noLink.text.includes('reply to this email and I will send your payment link'));
+  assert.strictEqual(noLink.hasPaymentLink, false);
+  SETTINGS.funnel.paymentLinks.precision = 'https://buy.stripe.com/test_123';
+  try {
+    const withLink = pipeline.offerEmail(row, 'precision');
+    assert(withLink.text.includes('https://buy.stripe.com/test_123'));
+    assert.strictEqual(withLink.hasPaymentLink, true);
+  } finally { SETTINGS.funnel.paymentLinks.precision = ''; }
+  assert.strictEqual(pipeline.offerEmail(row, 'unsure'), null);
+});
+
+test('acknowledgement email promises a reply within one working day; booking button only when configured', () => {
+  const r = { enquiry_type: 'individual', reference: 'NE-C-1', first_name: 'Alex', preferred_contact_method: 'email', marketing_consent: false };
+  const m = enquiry.renderAcknowledgementEmail(r);
+  assert(m.text.includes('will be in touch within one working day to arrange a short call'));
+  assert(!m.html.includes('Book your call'));
+  SETTINGS.funnel.bookingUrl = 'https://cal.com/nordr/call';
+  try {
+    const b = enquiry.renderAcknowledgementEmail(r);
+    assert(b.html.includes('href="https://cal.com/nordr/call"') && b.text.includes('https://cal.com/nordr/call'));
+  } finally { SETTINGS.funnel.bookingUrl = ''; }
+});
+
+test('follow-up reminder email lists each lead under its reason and links to the pipeline', () => {
+  const now = new Date('2026-12-18T07:00:00Z');
+  const due = pipeline.dueFollowUps([pRow({ reference: 'NE-C-AAA', full_name: 'Alex <b>Morgan</b>' })], now);
+  const m = followups.renderReminderEmail(due, now);
+  assert.strictEqual(m.subject, 'NORDR follow-ups: 1 lead needs you today');
+  assert(m.html.includes('Waiting for your first reply') && m.html.includes('NE-C-AAA'));
+  assert(m.html.includes('Alex &lt;b&gt;Morgan&lt;/b&gt;'), 'names are escaped');
+  assert(m.text.includes('/admin/enquiries'));
+});
+
+test('E2E: follow-up job needs the cron secret, emails contact@ once when something is due, and stays quiet otherwise', async () => {
+  await withEnv(envFor(), async () => {
+    const saved = fake.state.rows;
+    try {
+      fake.state.emails = [];
+      fake.state.rows = [pRow({ reference: 'NE-C-OLD', created_at: '2026-01-05T09:00:00Z' }), pRow({ reference: 'NE-C-WON', status: 'converted', created_at: '2026-01-05T09:00:00Z' })];
+      assert.strictEqual((await get(sitePort, '/api/performance-enquiry/follow-ups')).status, 401);
+      const dry = await get(sitePort, '/api/performance-enquiry/follow-ups?dry=1', { Authorization: 'Bearer cron-secret' });
+      assert.strictEqual(dry.status, 200);
+      assert.strictEqual(dry.body.due, 1);
+      assert.strictEqual(fake.state.emails.length, 0, 'dry run sends nothing');
+      const r = await get(sitePort, '/api/performance-enquiry/follow-ups', { Authorization: 'Bearer cron-secret' });
+      assert.strictEqual(r.status, 200);
+      assert.strictEqual(r.body.sent, true);
+      assert.strictEqual(fake.state.emails.length, 1);
+      assert.deepStrictEqual(fake.state.emails[0].body.to, ['contact@nordrperformance.com']);
+      assert(fake.state.emails[0].body.text.includes('NE-C-OLD') && !fake.state.emails[0].body.text.includes('NE-C-WON'));
+      fake.state.rows = [pRow({ status: 'converted' })];
+      const quiet = await get(sitePort, '/api/performance-enquiry/follow-ups', { Authorization: 'Bearer cron-secret' });
+      assert.strictEqual(quiet.body.sent, false);
+      assert.strictEqual(fake.state.emails.length, 1, 'nothing due, nothing sent');
+    } finally { fake.state.rows = saved; }
+  });
+});
+
+test('site: pipeline admin page, cron and migration are wired', () => {
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'admin/enquiries/index.html'), 'utf8');
+  assert(html.indexOf('performance-enquiry-settings.js') < html.indexOf('enquiry-pipeline.js') && html.includes('admin-enquiries.js'));
+  ['admin/index.html', 'admin/leads/index.html', 'admin/lead/index.html'].forEach((f) =>
+    assert(fs.readFileSync(path.join(root, f), 'utf8').includes('href="/admin/enquiries"'), f + ' links to Enquiries'));
+  const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  assert(vercel.crons.some((c) => c.path === '/api/performance-enquiry/follow-ups'));
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/009_enquiry_pipeline.sql'), 'utf8');
+  assert(/grant update \(status, next_action, follow_up_date, internal_notes, won_service, monthly_value, project_value, lost_reason\)/.test(sql), 'admins can update pipeline fields only');
+  const done = fs.readFileSync(path.join(root, 'assets/performance-enquiry.js'), 'utf8');
+  assert(!done.includes('will be in contact to discuss the next steps'));
+});
+
 // ------------------------------------------------------------------ Runner
 
 (async () => {

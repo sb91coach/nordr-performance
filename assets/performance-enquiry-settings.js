@@ -20,6 +20,34 @@
 
     currency: 'GBP',
 
+    // Client pipeline (funnel) settings. Safe to be public: none of this is secret.
+    funnel: {
+      // What the enquirer is promised on the thank-you screen and in the
+      // confirmation email.
+      replyPromise: 'within one working day',
+      // Optional online booking page (Cal.com, Calendly...). When set, a
+      // "Book your call" button appears on the thank-you screen and in the
+      // confirmation email. Leave empty for none.
+      bookingUrl: '',
+      // Stripe Payment Links, one per tier (Stripe Dashboard > Payment Links).
+      // Used by the "Copy offer email" button in /admin/enquiries.
+      paymentLinks: {
+        base: '',
+        precision: '',
+        edge: ''
+      },
+      // Targets shown in /admin/enquiries (set by Sam, 19 Dec 2026).
+      targets: {
+        coachingPerMonth: { min: 4, max: 10 },
+        consultancyPerQuarter: { min: 1, max: 2 }
+      },
+      // Daily reminder rules (days).
+      followUp: {
+        replyWithinDays: 1,
+        offerChaseAfterDays: 3
+      }
+    },
+
     // B21 service cards. Keep the codes stable; change anything else freely.
     coachingServices: [
       {

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enquiries | NORDR Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+<div class="admin-shell">
+  <header class="admin-top">
+    <div class="admin-top-inner">
+      <a class="admin-brand" href="/admin">
+        <img src="/assets/logo.png" alt="">
+        <span>NORDR Admin</span>
+      </a>
+      <nav class="admin-nav" aria-label="Admin">
+        <a href="/admin">Overview</a>
+        <a href="/admin/enquiries" aria-current="page">Enquiries</a>
+        <a href="/admin/leads">System Check leads</a>
+        <button type="button" class="logout" id="logout-btn">Log out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div id="admin-error" class="loading">Loading…</div>
+    <div id="admin-content" hidden>
+      <p class="admin-kicker">Client pipeline</p>
+      <h1 class="admin-title">Enquiries</h1>
+      <p class="admin-lede">Every Performance Enquiry, from first contact to signed client. Click a row to update it.</p>
+      <hr class="rule">
+
+      <div class="metric-row">
+        <div class="metric">
+          <div class="label">Coaching won this month</div>
+          <div class="value" id="m-coaching">—</div>
+          <div class="muted" id="m-coaching-sub"></div>
+        </div>
+        <div class="metric">
+          <div class="label">Consultancy won this quarter</div>
+          <div class="value" id="m-consultancy">—</div>
+          <div class="muted" id="m-consultancy-sub"></div>
+        </div>
+        <div class="metric">
+          <div class="label">Enquiries this month</div>
+          <div class="value" id="m-enquiries">—</div>
+          <div class="muted" id="m-enquiries-sub"></div>
+        </div>
+        <div class="metric">
+          <div class="label">Need you today</div>
+          <div class="value" id="m-due">—</div>
+          <div class="muted">No reply, follow-up due, or offer unanswered</div>
+        </div>
+      </div>
+
+      <p class="muted" id="stage-counts" style="margin:14px 0"></p>
+
+      <div class="toolbar">
+        <div class="field">
+          <label for="f-q">Search</label>
+          <input id="f-q" type="search" placeholder="Name, email, organisation, reference">
+        </div>
+        <div class="field narrow">
+          <label for="f-type">Type</label>
+          <select id="f-type">
+            <option value="">All</option>
+            <option value="individual">Coaching</option>
+            <option value="organisational">Consultancy</option>
+          </select>
+        </div>
+        <div class="field narrow">
+          <label for="f-stage">Stage</label>
+          <select id="f-stage">
+            <option value="open">Open (active)</option>
+            <option value="due">Need you today</option>
+            <option value="">All stages</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="muted" id="count" style="margin:0 0 12px"></p>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Enquirer</th>
+                <th>Type</th>
+                <th>Received</th>
+                <th>Stage</th>
+                <th>Next action</th>
+                <th>Follow-up</th>
+              </tr>
+            </thead>
+            <tbody id="rows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="stack-cards" id="cards"></div>
+      </section>
+
+      <section class="panel" id="editor" hidden>
+        <h2 id="ed-title">Enquiry</h2>
+        <p class="muted" id="ed-sub"></p>
+        <div id="ed-summary"></div>
+        <div id="ed-flash" class="flash" hidden></div>
+        <form id="ed-form">
+          <div class="grid-2">
+            <div class="field">
+              <label for="ed-status">Stage</label>
+              <select id="ed-status" required></select>
+            </div>
+            <div class="field">
+              <label for="ed-followup">Follow-up date</label>
+              <input id="ed-followup" type="date">
+            </div>
+            <div class="field">
+              <label for="ed-next">Next action</label>
+              <input id="ed-next" type="text" maxlength="240" placeholder="e.g. Call Tue 6pm, send offer">
+            </div>
+            <div class="field" id="ed-won-wrap">
+              <label for="ed-won">Signed on (coaching tier)</label>
+              <select id="ed-won"><option value="">—</option></select>
+            </div>
+            <div class="field" id="ed-mrr-wrap">
+              <label for="ed-mrr">Monthly value (£)</label>
+              <input id="ed-mrr" type="number" min="0" step="1">
+            </div>
+            <div class="field" id="ed-project-wrap">
+              <label for="ed-project">Project value (£)</label>
+              <input id="ed-project" type="number" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="ed-lost">Lost reason (if lost)</label>
+              <input id="ed-lost" type="text" maxlength="240" placeholder="e.g. price, timing, no reply">
+            </div>
+          </div>
+          <div class="field" style="margin-top:14px">
+            <label for="ed-notes">Internal notes</label>
+            <textarea id="ed-notes" maxlength="8000" placeholder="Call notes. Do not record medical or special-category information."></textarea>
+          </div>
+          <div class="workspace-actions">
+            <button class="btn btn-primary" type="submit" id="ed-save">Save</button>
+            <button class="btn btn-outline" type="button" id="ed-close">Close</button>
+          </div>
+        </form>
+
+        <div id="offer-wrap" style="margin-top:24px">
+          <h2>Offer email</h2>
+          <p class="muted">Pick the tier you agreed on the call, then copy the email into Outlook. It includes that tier's Stripe payment link when one is set in assets/performance-enquiry-settings.js.</p>
+          <div class="toolbar">
+            <div class="field narrow">
+              <label for="offer-tier">Tier</label>
+              <select id="offer-tier"></select>
+            </div>
+            <div class="field narrow" style="align-self:end">
+              <button class="btn btn-outline" type="button" id="offer-copy">Copy offer email</button>
+            </div>
+          </div>
+          <p class="muted" id="offer-note"></p>
+          <textarea id="offer-text" readonly rows="14" style="width:100%;background:transparent;color:inherit;border:1px solid rgba(255,255,255,0.2);padding:12px;font:inherit;font-size:14px;line-height:1.5"></textarea>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="/assets/performance-enquiry-settings.js"></script>
+<script src="/assets/enquiry-pipeline.js"></script>
+<script type="module" src="/assets/admin-enquiries.js"></script>
+</body>
+</html>

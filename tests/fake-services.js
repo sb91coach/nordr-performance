@@ -117,6 +117,11 @@ function createFakeServices() {
             const out = (v) => ['pending', 'failed'].includes(v);
             rows = rows.filter((r) => out(r.notification_status) || out(r.acknowledgement_status) || out(r.nexus_sync_status) || (or.includes('analysis_status') && out(r.analysis_status)));
           }
+          const statusIn = url.searchParams.get('status');
+          if (statusIn && statusIn.startsWith('in.(')) {
+            const allowed = statusIn.slice(4, -1).split(',');
+            rows = rows.filter((r) => allowed.includes(r.status || 'new'));
+          }
           const createdGt = url.searchParams.get('created_at');
           if (createdGt && createdGt.startsWith('gt.')) rows = rows.filter((r) => r.created_at > createdGt.slice(3));
           return send(res, 200, rows);
