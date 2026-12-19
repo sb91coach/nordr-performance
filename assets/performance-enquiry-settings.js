@@ -35,11 +35,11 @@
       // link when that FITR program is live and its price matches the tier
       // price above, because the offer email quotes the price from this file.
       //   EDGE      = FITR "NORDR Performance Coaching - T1" (£199)
-      //   PRECISION = FITR "NORDR Performance Coaching - T2" (£145 in FITR, £159 on the site: confirm before adding)
+      //   PRECISION = FITR "NORDR Performance Coaching - T2" (£159; Sam updating FITR from £145)
       //   BASE      = FITR "NORDR Performance Coaching - T3" (£129, draft)
       paymentLinks: {
         base: '',
-        precision: '',
+        precision: 'https://app.fitr.training/p/155388',
         edge: 'https://app.fitr.training/p/129195'
       },
       // Targets shown in /admin/enquiries (set by Sam, 19 Dec 2026).
