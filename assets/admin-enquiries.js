@@ -211,7 +211,7 @@ function wireEditor(ctx) {
     document.getElementById('offer-text').value = offer.text;
     try {
       await navigator.clipboard.writeText(offer.text);
-      note.textContent = 'Copied.' + (offer.hasPaymentLink ? '' : ' No Stripe link is set for this tier yet, so the email asks them to reply for one.');
+      note.textContent = 'Copied.' + (offer.hasPaymentLink ? '' : ' No FITR link is set for this tier yet, so the email asks them to reply for one.');
     } catch (e) {
       note.textContent = 'Select the text below and copy it.';
     }

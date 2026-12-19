@@ -29,12 +29,18 @@
       // "Book your call" button appears on the thank-you screen and in the
       // confirmation email. Leave empty for none.
       bookingUrl: '',
-      // Stripe Payment Links, one per tier (Stripe Dashboard > Payment Links).
-      // Used by the "Copy offer email" button in /admin/enquiries.
+      // FITR program sign-up links, one per tier. Clients subscribe and pay
+      // (via FITR's Stripe checkout) at these links, then train in the Fitr app.
+      // Used by the "Copy offer email" button in /admin/enquiries. Only add a
+      // link when that FITR program is live and its price matches the tier
+      // price above, because the offer email quotes the price from this file.
+      //   EDGE      = FITR "NORDR Performance Coaching - T1" (£199)
+      //   PRECISION = FITR "NORDR Performance Coaching - T2" (£145 in FITR, £159 on the site: confirm before adding)
+      //   BASE      = FITR "NORDR Performance Coaching - T3" (£129, draft)
       paymentLinks: {
         base: '',
         precision: '',
-        edge: ''
+        edge: 'https://app.fitr.training/p/129195'
       },
       // Targets shown in /admin/enquiries (set by Sam, 19 Dec 2026).
       targets: {

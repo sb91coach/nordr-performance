@@ -127,7 +127,7 @@
     return null;
   }
 
-  /** A ready-to-send coaching offer (plain text), with the tier's Stripe link when set. */
+  /** A ready-to-send coaching offer (plain text), with the tier's FITR sign-up link when set. */
   function offerEmail(row, tierValue) {
     var tier = tierFor(tierValue);
     if (!tier || tier.price == null) return null;
@@ -142,7 +142,7 @@
       tier.summary,
       '',
       link
-        ? 'To get started, set up your monthly payment here: ' + link
+        ? 'To get started, sign up here. You will set up your monthly payment and get access to the Fitr app, where your programme and check-ins live: ' + link
         : 'To get started, reply to this email and I will send your payment link.',
       '',
       'Once you are signed up I will send your onboarding questions and book your first review.',
