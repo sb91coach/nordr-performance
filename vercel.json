@@ -25,6 +25,10 @@
     "api/analytics/weekly-report.js": {
       "memory": 256,
       "maxDuration": 30
+    },
+    "api/performance-enquiry/follow-ups.js": {
+      "memory": 256,
+      "maxDuration": 30
     }
   },
   "redirects": [
@@ -89,6 +93,10 @@
     {
       "path": "/api/analytics/weekly-report?scheduled=1&utc=06",
       "schedule": "0 6 * * 1"
+    },
+    {
+      "path": "/api/performance-enquiry/follow-ups",
+      "schedule": "0 7 * * 1-5"
     }
   ]
 }

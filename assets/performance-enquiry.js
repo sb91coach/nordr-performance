@@ -807,24 +807,28 @@
   function renderDone() {
     var r = state.result || {};
     var ind = r.type === 'individual';
+    var funnel = (S && S.funnel) || {};
+    var replyPromise = funnel.replyPromise || 'within one working day';
+    var bookingUrl = /^https:\/\//.test(funnel.bookingUrl || '') ? funnel.bookingUrl : '';
     var ref = r.reference ? '<div class="pe-reference"><span>Your reference</span><strong>' + esc(r.reference) + '</strong></div>' : '';
     var copy = ind
       ? '<p class="eyebrow">Enquiry received</p>' +
         '<h1 class="pe-title" tabindex="-1" data-focus>Your next step starts here.</h1><hr class="rule">' +
         '<p class="lede">Thank you for your enquiry.</p>' +
         '<p>Your responses will be reviewed to establish your current performance requirements, objectives and the most appropriate level of coaching support.</p>' +
-        '<p>NORDR Performance will be in contact to discuss the next steps.</p>'
+        '<p><strong>What happens next:</strong> NORDR Performance will be in touch ' + esc(replyPromise) + ' to arrange a short call about your goals and the right level of coaching.</p>'
       : '<p class="eyebrow">Enquiry received</p>' +
         '<h1 class="pe-title" tabindex="-1" data-focus>Understand the system. Improve the outcome.</h1><hr class="rule">' +
         '<p class="lede">Thank you for your interest in NORDR Performance.</p>' +
         '<p>Your enquiry will be reviewed to establish the scope, context and potential requirements of your organisation.</p>' +
-        '<p>Where appropriate, an initial discovery consultation will be arranged to explore how NORDR Performance can support your objectives.</p>';
+        '<p><strong>What happens next:</strong> NORDR Performance will be in touch ' + esc(replyPromise) + ' to arrange an initial discovery conversation about how NORDR Performance can support your objectives.</p>';
     root.innerHTML = shell(
       '<div class="sc-panel pe-done">' + copy + ref +
         '<p class="small pe-muted">A confirmation has been sent to your email address. If it does not arrive within a few minutes, check your junk folder.</p>' +
         '<p class="pe-signoff">Understand. Develop. Perform.</p>' +
         '<div class="btn-row" style="margin-top:28px;">' +
-          '<a class="btn btn-primary" href="/" id="pe-home"><span>Return to website</span></a>' +
+          (bookingUrl ? '<a class="btn btn-primary" href="' + esc(bookingUrl) + '" target="_blank" rel="noopener" id="pe-book"><span>Book your call now</span></a>' : '') +
+          '<a class="btn ' + (bookingUrl ? 'btn-outline' : 'btn-primary') + '" href="/" id="pe-home"><span>Return to website</span></a>' +
           (ind ? '<a class="btn btn-outline" href="/system-check/"><span>Explore NORDR System Check</span></a>' : '') +
         '</div>' +
       '</div>', 'pe-complete'
