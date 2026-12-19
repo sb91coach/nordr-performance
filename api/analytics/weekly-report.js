@@ -3,20 +3,22 @@
 /**
  * GET|POST /api/analytics/weekly-report
  *
- * Emails a summary of the last 7 days of website traffic (page views, sources, pages,
- * book and Payhip clicks, enquiry and System Check starts and submissions) through Resend.
+ * Emails a summary of last week (Monday to Sunday, London time): visits, page views, time on
+ * site, time per page and per section, sources, book and Payhip clicks, enquiry and System
+ * Check starts and submissions, compared with the week before. Sent through Resend.
  *
  * Auth: Authorization: Bearer <CRON_SECRET>. Vercel Cron sends it automatically.
- * Scheduled for Monday mornings in vercel.json; can also be run by hand.
+ * Schedule: every Monday at 06:00 London time. Vercel Cron runs in UTC, so vercel.json calls
+ * this at 05:00 UTC (06:00 in British Summer Time) and 06:00 UTC (06:00 in winter) with
+ * ?scheduled=1; only the call that lands in the 06:00 London hour sends. Run by hand without
+ * ?scheduled=1 to send straight away.
  * Recipient: ANALYTICS_REPORT_TO, else ENQUIRY_NOTIFY_EMAIL, else contact@nordrperformance.com.
  * Needs supabase/migrations/007_site_analytics.sql.
  */
 
 const crypto = require('crypto');
 const services = require('../../lib/enquiry-services');
-const { buildReport } = require('../../lib/analytics-report');
-
-const DAY = 24 * 60 * 60 * 1000;
+const { buildReport, lastFullWeek, isMondaySixLondon } = require('../../lib/analytics-report');
 
 function json(res, status, body) {
   res.statusCode = status;
@@ -52,14 +54,19 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') { json(res, 405, { ok: false, error: 'Method not allowed.' }); return; }
   if (!authorised(req)) { json(res, 401, { ok: false, error: 'Unauthorised.' }); return; }
 
+  const now = new Date();
+  const url = new URL(req.url || '/', 'https://nordrperformance.com');
+  if (url.searchParams.get('scheduled') === '1' && !isMondaySixLondon(now)) {
+    json(res, 200, { ok: true, skipped: 'Not 06:00 on Monday in London; the other scheduled run sends.' });
+    return;
+  }
+
   const db = services.supabaseConfig();
   if (!db) { json(res, 503, { ok: false, error: 'Database is not configured.' }); return; }
   const mail = services.emailConfig();
   if (!mail) { json(res, 503, { ok: false, error: 'Email is not configured (RESEND_API_KEY).' }); return; }
 
-  const to = new Date(Math.floor(Date.now() / (60 * 60 * 1000)) * 60 * 60 * 1000);
-  const from = new Date(to.getTime() - 7 * DAY);
-  const prevFrom = new Date(from.getTime() - 7 * DAY);
+  const { from, to, prevFrom } = lastFullWeek(now);
 
   let current;
   let previous;
@@ -77,8 +84,8 @@ module.exports = async function handler(req, res) {
     subject: report.subject,
     html: report.html,
     text: report.text,
-    idempotencyKey: 'nordr-weekly-report-' + to.toISOString().slice(0, 13)
+    idempotencyKey: 'nordr-weekly-report-' + to.toISOString().slice(0, 10) + (url.searchParams.get('scheduled') === '1' ? '' : '-manual-' + now.toISOString().slice(0, 16))
   });
   if (!sent.ok) { json(res, 502, { ok: false, error: sent.error }); return; }
-  json(res, 200, { ok: true, email_id: sent.id, page_views: current.page_views || 0 });
+  json(res, 200, { ok: true, email_id: sent.id, week_from: from.toISOString(), week_to: to.toISOString(), visits: current.visits || 0, page_views: current.page_views || 0 });
 };

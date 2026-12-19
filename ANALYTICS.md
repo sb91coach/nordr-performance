@@ -10,13 +10,19 @@ which stores them in `site_events`:
 
 | Event | When |
 | --- | --- |
-| `page_view` | every page load |
+| `page_view` | every page load (marked as a visit when it arrived from outside the site, not a reload) |
+| `page_engagement` | when the page is hidden or closed: engaged time, time per section, scroll depth |
 | `enquiry_start` | Begin pressed on the Performance Enquiry |
 | `enquiry_link_click` | a link to the Performance Enquiry from another page |
 | `system_check_start` | Begin pressed on the System Check |
 | `purchase_click`, `outbound_payhip` | a Payhip purchase link (intent, never a sale) |
 | `preview_open`, `chapter_expand`, … | book page interactions |
 | `coaching_enquiry_click`, `consultancy_enquiry_click` | service links on the book page |
+
+Engaged time only counts while the tab is visible and the visitor has scrolled, clicked, typed
+or moved in the last 30 seconds (capped at 30 minutes per page). Each second goes to the section
+in the middle of the screen, named from the section's `data-section`, `id`, or heading.
+Give a section `data-section="name"` to control its name in the report.
 
 Each row holds the page path, the referring site's hostname, UTM tags, a broad device type and,
 for clicks, the button label and placement. No cookies, IP address, user agent or visitor id.
@@ -25,19 +31,31 @@ Enquiry and System Check *submissions* are counted from their own tables, not fr
 
 ## Weekly email
 
-`/api/analytics/weekly-report` runs every Monday at 08:00 UTC (Vercel Cron, `vercel.json`).
-It calls the `site_analytics_summary()` database function for the last 7 days and the 7 before,
-and emails a comparison: page views, sources, top pages, campaigns, devices, book page views,
-purchase clicks, Payhip visits, enquiry starts and submissions (individual / organisational),
-System Check starts and completions, and confirmed book sales (once Payhip data is connected).
+`/api/analytics/weekly-report` emails every Monday at 06:00 London time and covers the previous
+Monday to Sunday (London), compared with the week before:
+
+- visits, page views, pages per visit, average time on site per visit, total time on site,
+  average time per page view;
+- time spent by page (views, total time, average per view, average scroll depth);
+- most-read areas (page sections by time, with share of all time on site);
+- landing pages, sources, campaigns, days, devices;
+- book page views, purchase clicks, Payhip visits, enquiry and System Check starts and
+  submissions, confirmed book sales (once Payhip data is connected).
+
+Vercel Cron runs in UTC, so `vercel.json` calls the report at 05:00 and 06:00 UTC on Mondays with
+`?scheduled=1`; only the call that falls in the 06:00 London hour sends (05:00 UTC in British
+Summer Time, 06:00 UTC in winter). On the Vercel Hobby plan a cron can fire at any minute within
+its hour, so the email arrives between 06:00 and 06:59.
 
 ## Setup
 
-1. In Supabase SQL Editor run `supabase/migrations/006_publications.sql`, then `007_site_analytics.sql`.
+1. In Supabase SQL Editor run `supabase/migrations/006_publications.sql`, then `007_site_analytics.sql`,
+   then `009_engagement_time.sql` (visits and time). Until 009 is run, page views are still stored
+   and the report shows visits and time as 0.
 2. In Vercel environment variables (already needed for enquiries): `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
 3. Optional: `ANALYTICS_REPORT_TO` (comma-separated). Otherwise the report goes to
    `ENQUIRY_NOTIFY_EMAIL`, then contact@nordrperformance.com.
-4. To send a report now: `curl -H "Authorization: Bearer $CRON_SECRET" https://nordrperformance.com/api/analytics/weekly-report`
+4. To send a report now (last full week): `curl -H "Authorization: Bearer $CRON_SECRET" https://nordrperformance.com/api/analytics/weekly-report`
 
 `ANALYTICS_DISABLED=true` stops storing events without removing anything.
