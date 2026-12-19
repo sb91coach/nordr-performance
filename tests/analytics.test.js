@@ -15,7 +15,7 @@ function assert(cond, msg) {
 function read(rel) { return fs.readFileSync(path.join(root, rel), 'utf8'); }
 
 // Script on every public page, not on admin
-['index.html', 'approach/index.html', 'contact/index.html', 'privacy/index.html', 'system-check/index.html',
+['index.html', 'coaching/index.html', 'consultancy/index.html', 'approach/index.html', 'contact/index.html', 'privacy/index.html', 'system-check/index.html',
   'performance-enquiry/index.html', '404.html', 'publications/index.html', 'publications/understand-the-human/index.html'
 ].forEach((f) => assert((read(f).match(/<script src="\/assets\/analytics\.js"><\/script>/g) || []).length === 1, `${f} loads analytics once`));
 ['admin/index.html', 'admin/login/index.html', 'admin/leads/index.html', 'admin/lead/index.html'].forEach((f) => {

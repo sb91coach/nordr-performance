@@ -96,7 +96,7 @@ const vercel = JSON.parse(read('vercel.json'));
 });
 
 // 4. Every public page links to Publications in nav and footer
-['index.html', 'approach/index.html', 'contact/index.html', 'privacy/index.html', 'system-check/index.html', '404.html'].forEach((f) => {
+['index.html', 'coaching/index.html', 'consultancy/index.html', 'approach/index.html', 'contact/index.html', 'privacy/index.html', 'system-check/index.html', '404.html'].forEach((f) => {
   assert((read(f).match(/href="\/publications\/"/g) || []).length >= 3, `${f} links to Publications (desktop nav, mobile nav, footer)`);
 });
 

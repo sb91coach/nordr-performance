@@ -76,6 +76,20 @@
     return /(?:^|[?&])from=system-check(?:&|$)/.test(location.search);
   }
 
+  // Links from /coaching and /consultancy carry ?for=coaching|consultancy and,
+  // for a coaching tier, &tier=base|precision|edge. They only pre-answer
+  // questions the respondent has not answered yet, and every answer can be changed.
+  function entryPrefill() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    var support = { coaching: 'individual_coaching', consultancy: 'organisational_consultancy' }[params.get('for')];
+    if (support && !state.answers.A04) state.answers.A04 = support;
+    var tier = params.get('tier');
+    var tiers = (S && S.coachingServices) || [];
+    var tierOk = tiers.some(function (s) { return s.value === tier && s.price; });
+    if (tierOk && state.answers.A04 === 'individual_coaching' && !state.answers.B21) state.answers.B21 = tier;
+  }
+
   // ------------------------------------------------------------ Navigation
 
   function visible() { return Q.visibleQuestions(state.answers); }
@@ -113,6 +127,7 @@
       if (c.role && !state.answers.C02) state.answers.C02 = c.role;
     }
     if (fromSystemCheck() && !state.answers.D01) state.answers.D01 = 'nordr_system_check';
+    entryPrefill();
     var list = visible();
     var target = state.qid && indexOf(state.qid, list) !== -1 ? state.qid : list[0].id;
     go('question', target);

@@ -26,6 +26,8 @@ const CHECK = process.argv.includes('--check');
 
 const STATIC_PAGES = [
   { loc: '/', file: 'index.html' },
+  { loc: '/coaching/', file: 'coaching/index.html' },
+  { loc: '/consultancy/', file: 'consultancy/index.html' },
   { loc: '/approach/', file: 'approach/index.html' },
   { loc: '/system-check/', file: 'system-check/index.html' },
   { loc: '/contact/', file: 'contact/index.html' },
