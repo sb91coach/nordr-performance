@@ -19,6 +19,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/publications.css">
+<link rel="stylesheet" href="/assets/cinematic.css">
 </head>
 <body>
 <div class="scroll-progress" id="scrollProgress"></div>
@@ -56,25 +57,68 @@
   </div>
 </header>
 
-<section class="text-hero">
-  <div class="wrap">
-    <span class="kicker reveal">NORDR Performance</span>
-    <h1 class="reveal d1">Direction<br>Through<br>Understanding.</h1>
-    <hr class="rule reveal d2">
-    <p class="lede reveal d2">Human Performance systems for demanding environments.</p>
-    <p class="reveal d2" style="max-width:48ch;">We help organisations understand how people, systems and evidence connect to the outcomes that matter.</p>
-    <div class="btn-row reveal d3">
-      <a class="btn btn-primary" href="/system-check/"><span>Take the System Check</span></a>
-      <a class="btn btn-outline" href="/performance-enquiry/"><span>Make an Enquiry</span></a>
-      <a class="btn btn-ghost" href="/approach/">Explore the Approach</a>
+<section class="cine" id="the-walk" aria-label="NORDR Performance: different environments, a shared purpose">
+  <div class="cine-stage">
+    <picture class="cine-still">
+      <source media="(min-width:900px)" srcset="/assets/cinematic/the-walk-v1/lg/000.webp">
+      <img src="/assets/cinematic/the-walk-v1/sm/000.webp" alt="A man in a charcoal NORDR jacket walks away from camera along a mountain path towards snow-capped peaks." width="540" height="946" fetchpriority="high">
+    </picture>
+    <picture class="cine-still cine-still-end">
+      <source media="(min-width:900px)" srcset="/assets/cinematic/the-walk-v1/lg/345.webp">
+      <img src="/assets/cinematic/the-walk-v1/sm/345.webp" alt="The same man stands in a performance facility beneath a giant NORDR N on the wall." width="540" height="946" loading="lazy">
+    </picture>
+    <canvas class="cine-backdrop" width="54" height="94" aria-hidden="true"></canvas>
+    <canvas class="cine-canvas" aria-hidden="true"></canvas>
+    <div class="cine-shade" aria-hidden="true"></div>
+
+    <div class="cine-copy">
+      <div class="cine-stop" data-stop="0">
+        <p class="cine-kicker"><span>01</span> Expedition</p>
+        <h1 class="cine-title">Direction<br>Through<br>Understanding.</h1>
+        <p class="cine-line">Human Performance systems for demanding environments.</p>
+      </div>
+      <div class="cine-stop" data-stop="1">
+        <p class="cine-kicker"><span>02</span> Motorsport</p>
+        <p class="cine-title">Precision<br>under pressure.</p>
+        <p class="cine-line">Where small margins decide the outcome.</p>
+      </div>
+      <div class="cine-stop" data-stop="2">
+        <p class="cine-kicker"><span>03</span> Emergency Services</p>
+        <p class="cine-title">Decisions when<br>it matters most.</p>
+        <p class="cine-line">People and systems that hold when the call comes.</p>
+      </div>
+      <div class="cine-stop" data-stop="3">
+        <p class="cine-kicker"><span>04</span> Defence</p>
+        <p class="cine-title">Capability built on<br>understanding.</p>
+        <p class="cine-line">Readiness starts with understanding the human.</p>
+      </div>
+      <div class="cine-stop" data-stop="4">
+        <p class="cine-kicker"><span>05</span> Aviation</p>
+        <p class="cine-title">Systems that<br>hold under load.</p>
+        <p class="cine-line">Human capability, organisational systems and decisions, connected.</p>
+      </div>
+      <div class="cine-stop" data-stop="5">
+        <p class="cine-kicker"><span>06</span> Performance Facility</p>
+        <p class="cine-title">Different environments.<br>A shared purpose.</p>
+        <p class="cine-line">Understand the Human. Improve the System.</p>
+      </div>
+      <div class="cine-stop cine-end" data-stop="6">
+        <p class="cine-kicker">People. Systems. Outcomes.</p>
+        <p class="cine-title">Where do you<br>want to start?</p>
+        <div class="cine-actions">
+          <a class="btn btn-primary" href="/performance-enquiry/" data-track="home_cine_individual"><span>Individual coaching</span></a>
+          <a class="btn btn-outline" href="/performance-enquiry/" data-track="home_cine_organisational"><span>Organisational consultancy</span></a>
+        </div>
+      </div>
     </div>
+
+    <ol class="cine-rail" aria-hidden="true">
+      <li>Expedition</li><li>Motorsport</li><li>Emergency</li><li>Defence</li><li>Aviation</li><li>Facility</li>
+    </ol>
+    <div class="cine-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
+    <a class="cine-skip" href="#achieve">Skip intro</a>
   </div>
 </section>
-
-<div class="photo-full">
-  <img src="/assets/photo-runway.jpg" alt="A crew member in tactical headset gear looking out across a runway at sunset, with an aircraft in the background.">
-  <div class="grade"></div>
-</div>
 
 <section class="section" id="achieve">
   <div class="wrap">
@@ -241,6 +285,7 @@
 </footer>
 <script src="/assets/analytics.js"></script>
 <script src="/assets/site.js"></script>
+<script src="/assets/cinematic.js"></script>
 <script src="/assets/publications.js"></script>
 </body>
 </html>
