@@ -14,8 +14,9 @@ The questionnaire works as soon as the code is deployed. Until the steps below a
 4. Two emails are sent through Resend:
    - to NORDR (`contact@nordrperformance.com`): subject `NORDR | New Individual Coaching Enquiry` or `NORDR | New Organisational Consultancy Enquiry`, reply-to set to the respondent
    - to the respondent: a short acknowledgement with their reference
-5. Each email's delivery status is saved on the row. Anything that failed is retried by a daily job (up to 6 attempts).
-6. The respondent only sees the completion screen once the server confirms the enquiry was stored. If the database is unreachable, the server falls back to sending the business email directly; if that also fails, the respondent sees an error and a retry button, and their answers stay in the browser.
+5. Straight after that, a third email goes to NORDR only: **`NORDR | Enquiry analysis: <name> (<reference>)`**. It is an internal briefing with a profile overview, goals, constraints, likely tier or first engagement, budget fit, watch-outs, next steps, questions for the first call and a suggested first message. It is never sent to the respondent. See "Enquiry analysis email" below.
+6. Each email's delivery status is saved on the row. Anything that failed is retried by a daily job (up to 6 attempts).
+7. The respondent only sees the completion screen once the server confirms the enquiry was stored. If the database is unreachable, the server falls back to sending the business email directly; if that also fails, the respondent sees an error and a retry button, and their answers stay in the browser.
 
 Duplicate submissions (double clicks, retries) are recognised and return the original reference without sending emails twice.
 
@@ -65,6 +66,27 @@ Then **Redeploy**.
 
 ---
 
+## Enquiry analysis email
+
+Written by Claude when an Anthropic API key is set, otherwise built from simple rules on the answers (and the rules are the fallback whenever Claude is unavailable or declines). It is sent in the background after the respondent's confirmation, so it never slows the form down.
+
+To turn on the Claude version:
+
+1. Supabase → SQL Editor → paste and run `supabase/migrations/008_enquiry_analysis.sql` (safe to run again). This adds the analysis status columns. Older enquiries are marked `skipped`.
+2. Vercel → the website project → Settings → Environment Variables → add `ANTHROPIC_API_KEY` (Production and Preview, marked Sensitive). You can reuse the key from the NEXUS project or create one at console.anthropic.com. It uses your Anthropic API credit: roughly a few pence per enquiry.
+3. Redeploy.
+
+Options (all optional):
+
+| Name | Value |
+|---|---|
+| `ENQUIRY_ANALYSIS` | `auto` (default: Claude if a key is set, otherwise rules), `rules` (never call Claude) or `off` (no analysis email) |
+| `ENQUIRY_ANALYSIS_MODEL` | model override; default `claude-opus-5-5` |
+
+What is sent to Claude: the questionnaire answers, first name, organisation details and any System Check summary shared with permission. The email address, phone number and full name are left out. The model's server-side refusal fallback is switched on, so if the request is declined it is retried on a fallback model in the same call; if that also fails, the rule-based briefing is sent instead and says so.
+
+The analysis is advisory. Check it against the full answers in the enquiry email before acting. The suggested message is a draft for you to edit and send yourself.
+
 ## Changing questions, prices and budgets
 
 - **Prices, service descriptions and budget options:** `assets/performance-enquiry-settings.js`. Currently BASE £129, PRECISION £159, EDGE £199 per month.
@@ -82,7 +104,7 @@ curl -H "Authorization: Bearer YOUR_CRON_SECRET" https://nordrperformance.com/ap
 
 - No medical, health or identifiable employee data is requested; helper text asks respondents not to include it.
 - Under-18s are stopped after the age question and asked to have a parent or guardian email NORDR. Nothing is sent.
-- Privacy acknowledgement is required; marketing consent is a separate, unticked, optional box. Both are stored with timestamps and the privacy notice version (`2026-12-v2`).
+- Privacy acknowledgement is required; marketing consent is a separate, unticked, optional box. Both are stored with timestamps and the privacy notice version (`2026-12-v3`).
 - System Check results only travel into an enquiry if the person ticks the sharing box on their System Snapshot, and the server only links them if the email matches the System Check record.
 - IP addresses are never stored; only a salted fingerprint for rate limiting.
 - Decide how long to keep enquiry records (for example 24 months after last contact) and delete older rows periodically. The privacy notice currently says "only for as long as needed".
