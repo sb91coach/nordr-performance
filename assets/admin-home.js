@@ -12,8 +12,8 @@ function leadHref(submissionId) {
 
 function renderRows(tbody, cards, rows) {
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="muted">No System Check submissions yet.</td></tr>';
-    cards.innerHTML = '<p class="empty">No System Check submissions yet.</p>';
+    tbody.innerHTML = '<tr><td colspan="6" class="muted">No Org System Check submissions yet.</td></tr>';
+    cards.innerHTML = '<p class="empty">No Org System Check submissions yet.</p>';
     return;
   }
   tbody.innerHTML = rows.map(function (r) {

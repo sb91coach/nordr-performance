@@ -59,7 +59,7 @@ function createFakeServices() {
       created_at: new Date().toISOString(), _created: Date.now()
     }, state.analysisColumns ? { analysis_status: 'pending', analysis_attempts: 0 } : {}, payload);
     row.email = payload.email.toLowerCase();
-    // Like the real function: only link a System Check we can verify. The fake has none.
+    // Like the real function: only link an Org System Check we can verify. The fake has none.
     row.system_check_submission_id = null;
     row.system_check_share_consent = false;
     state.rows.push(row);

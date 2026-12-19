@@ -214,7 +214,10 @@
 
     // ------------------------------------------------ Section D
     { id: 'D01', path: 'all', type: 'single', section: 'Contact and submission', field: 'referral', label: 'How did you hear about NORDR Performance?', required: true, other: 'other',
-      options: opts(['Instagram', 'LinkedIn', 'NORDR Performance website', 'NORDR System Check', 'Compounding Trust', 'Professional referral', 'Existing client', 'Professional network', 'Online search', 'Event or conference', 'Other']) },
+      options: opts(['Instagram', 'LinkedIn', 'NORDR Performance website', 'NORDR Org System Check', 'Compounding Trust', 'Professional referral', 'Existing client', 'Professional network', 'Online search', 'Event or conference', 'Other']).map(function (o) {
+        // Keep the stored value from before the rename to "Org System Check".
+        return o.label === 'NORDR Org System Check' ? { value: 'nordr_system_check', label: o.label } : o;
+      }) },
     { id: 'D02', path: 'all', type: 'single', section: 'Contact and submission', field: 'contactMethod', label: 'What is your preferred method of contact?', required: true,
       options: opts(['Email', 'Telephone', 'Video consultation']) },
     { id: 'D02a', path: 'all', type: 'tel', section: 'Contact and submission', label: 'What is your contact number?', help: 'Include the country code if you are outside the UK.', required: true, maxLength: 30, autocomplete: 'tel', showIf: { q: 'D02', in: ['telephone'] } },

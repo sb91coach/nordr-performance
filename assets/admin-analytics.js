@@ -152,8 +152,8 @@ export function render(cur, prev) {
     ['Enquiries submitted', (s) => n(s.enquiries && s.enquiries.total)],
     ['of which coaching', (s) => n(s.enquiries && s.enquiries.individual)],
     ['of which consultancy', (s) => n(s.enquiries && s.enquiries.organisational)],
-    ['System Check started', (s) => ev(s, 'system_check_start')],
-    ['System Checks completed', (s) => n(s.system_checks)]
+    ['Org System Check started', (s) => ev(s, 'system_check_start')],
+    ['Org System Checks completed', (s) => n(s.system_checks)]
   ];
   document.getElementById('t-actions').innerHTML = rowsHtml(actions.map(([label, f]) => {
     const a = f(cur); const b = f(prev); return [label, a, b, change(a, b).text];

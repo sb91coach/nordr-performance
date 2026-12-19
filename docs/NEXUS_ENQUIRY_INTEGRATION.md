@@ -105,7 +105,7 @@ Returns `{ ok, schema, schema_version, count, next_since, items: [...] }`, oldes
 }
 ```
 
-`responses[].id` uses the questionnaire spec IDs (A01–A04, B01–B25, C01–C28, D01–D04). `value` is the machine value; `answer` is the human-readable text. When a System Check is shared with permission, `system_check` holds `{ submission_id, summary: { dimensions, priorities } }`.
+`responses[].id` uses the questionnaire spec IDs (A01–A04, B01–B25, C01–C28, D01–D04). `value` is the machine value; `answer` is the human-readable text. When an Org System Check is shared with permission, `system_check` holds `{ submission_id, summary: { dimensions, priorities } }`.
 
 Marketing consent must be respected downstream: do not add anyone with `marketing_consent: false` to marketing lists.
 

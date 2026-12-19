@@ -1,5 +1,5 @@
 /**
- * System Check question bank for admin display (wording only).
+ * Org System Check question bank for admin display (wording only).
  * Internal numeric values: A=4 B=3 C=2 D=1 E=null (never display Unsure as 0).
  */
 

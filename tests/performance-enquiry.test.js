@@ -208,7 +208,7 @@ test('overlong text is rejected, not silently cut', () => {
   assert(!r.ok && r.field === 'B08');
 });
 
-test('System Check data only travels with explicit consent', () => {
+test('Org System Check data only travels with explicit consent', () => {
   const sc = { submissionId: crypto.randomUUID(), summary: { dimensions: { objective: { status: 'Developing', confidence: 'High' } }, priorities: ['Q1'] } };
   let r = enquiry.validateSubmission(body(orgAnswers(), { systemCheck: Object.assign({ consent: false }, sc) }));
   assert(r.ok && r.value.systemCheck === null);

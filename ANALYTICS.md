@@ -14,7 +14,7 @@ which stores them in `site_events`:
 | `page_engagement` | when the page is hidden or closed: engaged time, time per section, scroll depth |
 | `enquiry_start` | Begin pressed on the Performance Enquiry |
 | `enquiry_link_click` | a link to the Performance Enquiry from another page |
-| `system_check_start` | Begin pressed on the System Check |
+| `system_check_start` | Begin pressed on the Org System Check |
 | `purchase_click`, `outbound_payhip` | a Payhip purchase link (intent, never a sale) |
 | `preview_open`, `chapter_expand`, … | book page interactions |
 | `coaching_enquiry_click`, `consultancy_enquiry_click` | service links on the book page |
@@ -27,7 +27,7 @@ Give a section `data-section="name"` to control its name in the report.
 Each row holds the page path, the referring site's hostname, UTM tags, a broad device type and,
 for clicks, the button label and placement. No cookies, IP address, user agent or visitor id.
 Do Not Track / Global Privacy Control visitors, bots and localhost are not recorded.
-Enquiry and System Check *submissions* are counted from their own tables, not from browser events.
+Enquiry and Org System Check *submissions* are counted from their own tables, not from browser events.
 
 ## Weekly email
 
@@ -39,7 +39,7 @@ Monday to Sunday (London), compared with the week before:
 - time spent by page (views, total time, average per view, average scroll depth);
 - most-read areas (page sections by time, with share of all time on site);
 - landing pages, sources, campaigns, days, devices;
-- book page views, purchase clicks, Payhip visits, enquiry and System Check starts and
+- book page views, purchase clicks, Payhip visits, enquiry and Org System Check starts and
   submissions, confirmed book sales (once Payhip data is connected).
 
 Vercel Cron runs in UTC, so `vercel.json` calls the report at 05:00 and 06:00 UTC on Mondays with
