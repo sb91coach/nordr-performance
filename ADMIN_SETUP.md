@@ -105,7 +105,7 @@ You should see your UUID listed.
 
 ---
 
-## 6. Add `SUPABASE_ANON_KEY` in Vercel
+## 6. Add `SUPABASE_ANON_KEY` in Vercel (optional: the NORDR project's public key is built in)
 
 The admin login page needs the **anon** (public) key. This is safe to use in the browser. It is **not** the service role key.
 
