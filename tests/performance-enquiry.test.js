@@ -809,16 +809,17 @@ test('pipeline: target progress counts wins this month (coaching) and quarter (c
 
 test('pipeline: offer email uses the tier price and its FITR link when set', () => {
   const row = pRow();
-  const noLink = pipeline.offerEmail(row, 'precision');
-  assert(noLink.text.includes('PRECISION at £159 per month'));
+  const noLink = pipeline.offerEmail(row, 'base');
+  assert(noLink.text.includes('BASE at £129 per month'));
   assert(noLink.text.includes('reply to this email and I will send your payment link'));
   assert.strictEqual(noLink.hasPaymentLink, false);
+  const savedLink = SETTINGS.funnel.paymentLinks.precision;
   SETTINGS.funnel.paymentLinks.precision = 'https://app.fitr.training/p/123';
   try {
     const withLink = pipeline.offerEmail(row, 'precision');
     assert(withLink.text.includes('https://app.fitr.training/p/123'));
     assert.strictEqual(withLink.hasPaymentLink, true);
-  } finally { SETTINGS.funnel.paymentLinks.precision = ''; }
+  } finally { SETTINGS.funnel.paymentLinks.precision = savedLink; }
   assert.strictEqual(pipeline.offerEmail(row, 'unsure'), null);
 });
 
