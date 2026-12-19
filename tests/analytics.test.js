@@ -109,5 +109,14 @@ assert(weekly.map((c) => c.schedule).sort().join(',') === '0 5 * * 1,0 6 * * 1',
 assert(read('supabase/migrations/010_engagement_time.sql').includes('top_sections'), 'time summary in migration 010');
 assert(read('supabase/migrations/007_site_analytics.sql').includes('site_analytics_summary'), 'summary function in migration');
 
+// Admin dashboard
+assert(read('admin/analytics/index.html').includes('/assets/admin-analytics.js') && !read('admin/analytics/index.html').includes('/assets/analytics.js'), 'admin analytics page loads the dashboard, not public tracking');
+['admin/index.html', 'admin/enquiries/index.html', 'admin/leads/index.html', 'admin/lead/index.html'].forEach((f) => assert(read(f).includes('href="/admin/analytics"'), `${f} links to Website analytics`));
+const dash = read('assets/admin-analytics.js');
+assert(dash.includes("rpc('admin_site_analytics_summary'") && !/from\('site_events'\)/.test(dash), 'dashboard reads aggregates only, never raw events');
+assert(dash.includes('requireAdmin'), 'dashboard requires an admin session');
+const m011 = read('supabase/migrations/011_admin_site_analytics.sql');
+assert(m011.includes('is_nordr_admin()') && m011.includes('to authenticated') && /from public, anon/.test(m011), 'admin summary checks admin in the database, not granted to anon');
+
 if (failed) { console.error(`\n${failed} analytics check(s) failed`); process.exit(1); }
 console.log('\nAll analytics checks passed.');

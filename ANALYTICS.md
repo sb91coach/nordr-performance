@@ -59,3 +59,11 @@ its hour, so the email arrives between 06:00 and 06:59.
 4. To send a report now (last full week): `curl -H "Authorization: Bearer $CRON_SECRET" https://nordrperformance.com/api/analytics/weekly-report`
 
 `ANALYTICS_DISABLED=true` stops storing events without removing anything.
+
+## In NORDR Admin
+
+`/admin/analytics` (the **Website** tab in the admin menu) shows the same figures as the Monday
+email for any period: last 7 days, last full week, this week, last 30 days, this month, last
+month, each compared with the period before. It reads aggregates only, through
+`admin_site_analytics_summary()`, which checks `is_nordr_admin()` inside the database.
+Run `supabase/migrations/011_admin_site_analytics.sql` once (after 004 and 010).
