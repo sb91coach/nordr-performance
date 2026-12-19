@@ -87,8 +87,12 @@
       "schedule": "0 8 * * *"
     },
     {
-      "path": "/api/analytics/weekly-report",
-      "schedule": "0 8 * * 1"
+      "path": "/api/analytics/weekly-report?scheduled=1&utc=05",
+      "schedule": "0 5 * * 1"
+    },
+    {
+      "path": "/api/analytics/weekly-report?scheduled=1&utc=06",
+      "schedule": "0 6 * * 1"
     },
     {
       "path": "/api/performance-enquiry/follow-ups",
