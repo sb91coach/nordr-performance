@@ -31,7 +31,7 @@
     <div id="admin-content" hidden>
       <p class="admin-kicker">Client pipeline</p>
       <h1 class="admin-title">Enquiries</h1>
-      <p class="admin-lede">Every Performance Enquiry, from first contact to signed client. Click a row to update it.</p>
+      <p class="admin-lede">Every Performance Enquiry, from first contact to signed client. Click a row to update it, request a call or build and send a report.</p>
       <hr class="rule">
 
       <div class="metric-row">
@@ -77,6 +77,8 @@
           <select id="f-stage">
             <option value="open">Open (active)</option>
             <option value="due">Need you today</option>
+            <option value="not_followed">Not followed up yet</option>
+            <option value="no_report">No report sent</option>
             <option value="">All stages</option>
           </select>
         </div>
@@ -93,11 +95,13 @@
                 <th>Type</th>
                 <th>Received</th>
                 <th>Stage</th>
+                <th>Followed up</th>
+                <th>Report</th>
                 <th>Next action</th>
-                <th>Follow-up</th>
+                <th>Follow-up date</th>
               </tr>
             </thead>
-            <tbody id="rows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+            <tbody id="rows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
           </table>
         </div>
         <div class="stack-cards" id="cards"></div>
@@ -164,6 +168,86 @@
           <p class="muted" id="offer-note"></p>
           <textarea id="offer-text" readonly rows="14" style="width:100%;background:transparent;color:inherit;border:1px solid rgba(255,255,255,0.2);padding:12px;font:inherit;font-size:14px;line-height:1.5"></textarea>
         </div>
+      </section>
+
+      <section class="panel" id="followup" hidden>
+        <p class="admin-kicker" style="margin-bottom:6px">Follow up</p>
+        <h2 id="fu-title">Quick review and call request</h2>
+        <div id="fu-review" class="fu-review"></div>
+
+        <h3 style="margin-top:22px">Request a follow-up call</h3>
+        <p class="muted">Drafted from their answers. Edit it, preview it, then send. It goes to <strong id="cr-to"></strong> from the NORDR address, replies come back to contact@, and a copy lands in the NORDR inbox.</p>
+        <div class="field">
+          <label for="cr-subject">Subject</label>
+          <input id="cr-subject" type="text" maxlength="200">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="cr-body">Message</label>
+          <textarea id="cr-body" rows="12" maxlength="8000"></textarea>
+        </div>
+        <div class="workspace-actions">
+          <button class="btn btn-outline" type="button" id="cr-preview">Preview</button>
+          <button class="btn btn-primary" type="button" id="cr-send">Send call request</button>
+          <span id="cr-confirm" class="fu-confirm" hidden><span class="fu-confirm-text"></span>
+            <button class="btn btn-primary" type="button" id="cr-yes">Yes, send</button>
+            <button class="btn btn-outline" type="button" id="cr-cancel">Cancel</button></span>
+        </div>
+        <p id="cr-note" class="fu-note"></p>
+
+        <hr class="fu-divider">
+
+        <p class="admin-kicker" style="margin-bottom:6px">Report</p>
+        <h2 id="rp-heading">Performance Map</h2>
+        <p class="muted" id="rp-lede"></p>
+        <p class="muted">Status: <strong id="rp-status">No report yet</strong></p>
+        <div class="toolbar">
+          <div class="field">
+            <label for="rp-focus">Anything to emphasise (optional)</label>
+            <input id="rp-focus" type="text" maxlength="1000" placeholder="e.g. focus on load carriage, keep it to 3 sessions a week">
+          </div>
+          <div class="field narrow" style="align-self:end;flex-basis:auto">
+            <button class="btn btn-outline" type="button" id="rp-build">Build report</button>
+          </div>
+        </div>
+        <p class="muted fu-small">Your internal notes above are used to shape the report. Save the notes first if you have just added call notes.</p>
+
+        <div id="rp-editor" hidden>
+          <div class="field">
+            <label for="rp-title">Title</label>
+            <input id="rp-title" type="text" maxlength="160">
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="rp-intro">Opening</label>
+            <textarea id="rp-intro" rows="4"></textarea>
+          </div>
+          <div id="rp-sections"></div>
+          <button class="btn btn-outline" type="button" id="rp-add" style="margin-top:4px">Add section</button>
+          <div class="field" style="margin-top:12px">
+            <label for="rp-closing">Closing (your signature is added after this)</label>
+            <textarea id="rp-closing" rows="3"></textarea>
+          </div>
+          <p class="muted fu-small">In each section, leave a blank line between paragraphs and start bullet points with "- ".</p>
+          <p class="muted fu-small" id="rp-source"></p>
+          <div class="workspace-actions">
+            <button class="btn btn-outline" type="button" id="rp-save">Save draft</button>
+            <button class="btn btn-outline" type="button" id="rp-preview">Preview</button>
+            <button class="btn btn-primary" type="button" id="rp-send">Send report</button>
+            <span id="rp-confirm" class="fu-confirm" hidden><span class="fu-confirm-text"></span>
+              <button class="btn btn-primary" type="button" id="rp-yes">Yes, send</button>
+              <button class="btn btn-outline" type="button" id="rp-cancel">Cancel</button></span>
+          </div>
+        </div>
+        <p id="rp-note" class="fu-note"></p>
+
+        <div id="fu-preview-wrap" hidden style="margin-top:22px">
+          <h3>Preview</h3>
+          <p class="muted fu-small" id="fu-preview-meta"></p>
+          <iframe id="fu-preview" class="fu-preview" sandbox="" title="Email preview"></iframe>
+        </div>
+
+        <hr class="fu-divider">
+        <h3>Sent from here</h3>
+        <div id="fu-history"></div>
       </section>
     </div>
   </main>

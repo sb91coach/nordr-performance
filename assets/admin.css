@@ -170,3 +170,25 @@ table.data.an .num,table.data.an th.num{text-align:right; white-space:nowrap}
 .an-bar .track{flex:1; min-width:60px; height:6px; background:var(--hairline)}
 .an-bar .fill{height:6px; background:var(--sand)}
 .an-bar .lbl{white-space:nowrap; font-size:13px; color:var(--stone-dim); min-width:64px; text-align:right}
+
+/* Enquiry follow-up tools */
+.fu-review{border:1px solid var(--hairline); padding:16px 18px; background:rgba(26,26,26,0.35)}
+.fu-review ul{margin:6px 0 0; padding-left:18px; color:var(--stone-dim); line-height:1.6}
+.fu-review p{margin:0 0 8px}
+.fu-headline{font-size:16px; color:var(--stone)}
+.fu-small{font-size:12px}
+.fu-note{min-height:1em; margin:10px 0 0; color:var(--sand); font-size:14px}
+.fu-note.ok{color:#9DB592}
+.fu-confirm{display:inline-flex; gap:10px; align-items:center; flex-wrap:wrap; color:var(--sand); font-size:14px}
+.fu-confirm[hidden]{display:none}
+.fu-divider{border:none; border-top:1px solid var(--hairline); margin:28px 0 22px}
+.fu-section{border-top:1px solid var(--hairline); padding:14px 0 6px; margin-top:12px}
+.fu-section-head{display:flex; gap:10px; margin-bottom:8px}
+.fu-section input,.fu-section textarea{width:100%; background:transparent; color:inherit; border:1px solid var(--hairline-strong); padding:10px 12px; font:inherit; font-size:14px; line-height:1.5}
+.fu-section input{font-weight:700}
+.fu-section .btn{flex:0 0 auto}
+.fu-preview{width:100%; height:720px; border:1px solid var(--hairline); background:#f2f2ef}
+.fu-history{list-style:none; margin:0; padding:0}
+.fu-history li{border-top:1px solid var(--hairline); padding:10px 0; font-size:14px}
+.fu-history li:first-child{border-top:none}
+.fu-flag{color:var(--sand)}

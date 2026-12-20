@@ -29,6 +29,10 @@
     "api/performance-enquiry/follow-ups.js": {
       "memory": 256,
       "maxDuration": 30
+    },
+    "api/admin/enquiry-actions.js": {
+      "memory": 256,
+      "maxDuration": 60
     }
   },
   "redirects": [
