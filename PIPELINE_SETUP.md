@@ -15,3 +15,15 @@ What this adds:
 4. **Optional booking page**: if you ever use Cal.com or Calendly, paste the link into `funnel.bookingUrl` in the same file. A *Book your call* button then appears on the thank-you screen and in the confirmation email.
 
 The follow-up email uses the existing `CRON_SECRET`, `RESEND_API_KEY` and `ENQUIRY_NOTIFY_EMAIL`, so no new Vercel variables are needed.
+
+## Follow-up emails and reports (migration 012)
+
+On `/admin/enquiries`, open an enquiry to get:
+
+- **Quick review**: the analysis written when the enquiry arrived (priority, fit, watch-outs, questions for the call). Internal only.
+- **Request a follow-up call**: a drafted email you can edit, preview and send. It goes to the enquirer from the NORDR address, replies come back to contact@, and a blind copy lands in the contact@ inbox.
+- **Build report**: for coaching enquiries a *Performance Map* (where they are, where they want to get to, what is in the way, what you would set out to do, recommended tier); for organisations an *Initial Performance Review* (context, what they told you, early observations, opportunities, proposed first step). Written by Claude when `ANTHROPIC_API_KEY` is set (using their answers, your internal notes and anything you type into "Anything to emphasise"), otherwise from the answers by rules. Edit every section, save the draft, preview, then send.
+
+Every send needs two clicks (Send, then Yes, send). Sending a call request or report moves a New or Reviewing enquiry to Contacted, and the tracker shows **Followed up** and **Report** columns, with filters for "Not followed up yet" and "No report sent".
+
+Setup: run `supabase/migrations/012_enquiry_reports.sql` in the Supabase SQL Editor once. No new Vercel settings are needed.

@@ -1,4 +1,5 @@
 import { requireAdmin, logoutAdmin, formatDate, formatDateInput, escapeHtml, showError } from './admin-core.js';
+import { initFollowUp, openFollowUp } from './admin-enquiry-followup.js';
 
 const P = window.NORDREnquiryPipeline;
 const S = window.NORDREnquirySettings || {};
@@ -6,6 +7,8 @@ const S = window.NORDREnquirySettings || {};
 const FIELDS_FULL = 'id,reference,enquiry_type,support_type_label,status,full_name,first_name,email,phone,organisation,job_title,' +
   'preferred_contact_method,preferred_contact_times,budget_range,objectives,anticipated_start,referral_source,responses,analysis,created_at,updated_at,' +
   'next_action,follow_up_date,internal_notes,won_service,monthly_value,project_value,lost_reason,status_changed_at,converted_at';
+// Added by migration 012. The page still works without them.
+const FIELDS_FOLLOWUP = ',first_contacted_at,last_contacted_at,call_request_sent_at,report_status,report_sent_at';
 
 let rows = [];
 let current = null;
@@ -21,13 +24,32 @@ function response(r, id) {
 function answer(r, id) { const a = response(r, id); return a ? String(a.answer || '') : ''; }
 
 async function load(ctx) {
-  const { data, error } = await ctx.supabase
+  const query = (fields) => ctx.supabase
     .from('performance_enquiries')
-    .select(FIELDS_FULL)
+    .select(fields)
     .neq('status', 'spam')
     .order('created_at', { ascending: false });
+  let { data, error } = await query(FIELDS_FULL + FIELDS_FOLLOWUP);
+  if (error) ({ data, error } = await query(FIELDS_FULL));
   if (error) throw error;
   return data || [];
+}
+
+const CONTACTED_STAGES = ['contacted', 'discovery_booked', 'proposal_sent', 'converted'];
+
+/** Has Sam been in touch yet? { done, label } */
+function followedUp(r) {
+  if (r.last_contacted_at) return { done: true, label: 'Emailed ' + formatDate(r.last_contacted_at) };
+  if (r.first_contacted_at) return { done: true, label: 'Yes, ' + formatDate(r.first_contacted_at) };
+  if (CONTACTED_STAGES.includes(r.status)) return { done: true, label: 'Yes' };
+  if (r.status === 'nurture' || r.status === 'closed') return { done: true, label: '—' };
+  return { done: false, label: 'Not yet' };
+}
+
+function reportLabel(r) {
+  if (r.report_sent_at) return 'Sent ' + formatDate(r.report_sent_at) + (r.report_status === 'draft' ? ' (new draft)' : '');
+  if (r.report_status === 'draft') return 'Draft';
+  return '—';
 }
 
 function renderMetrics() {
@@ -57,6 +79,8 @@ function filtered() {
     if (type && r.enquiry_type !== type) return false;
     if (stage === 'open' && !P.isOpen(r)) return false;
     if (stage === 'due' && !dueIds.has(r.id)) return false;
+    if (stage === 'not_followed' && followedUp(r).done) return false;
+    if (stage === 'no_report' && (r.report_sent_at || r.status === 'closed')) return false;
     if (!q) return true;
     return [r.full_name, r.email, r.organisation, r.reference].some((v) => String(v || '').toLowerCase().includes(q));
   });
@@ -68,7 +92,7 @@ function renderList() {
   const cards = document.getElementById('cards');
   document.getElementById('count').textContent = list.length + (list.length === 1 ? ' enquiry' : ' enquiries');
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="muted">Nothing here.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="muted">Nothing here.</td></tr>';
     cards.innerHTML = '<p class="empty">Nothing here.</p>';
     return;
   }
@@ -78,6 +102,8 @@ function renderList() {
       '<td>' + escapeHtml(typeLabel(r)) + '</td>' +
       '<td>' + escapeHtml(formatDate(r.created_at)) + '<div class="muted">' + escapeHtml(r.reference) + '</div></td>' +
       '<td><span class="status-pill">' + escapeHtml(P.stageLabel(r.status)) + '</span></td>' +
+      '<td' + (followedUp(r).done ? '' : ' class="fu-flag"') + '>' + escapeHtml(followedUp(r).label) + '</td>' +
+      '<td>' + escapeHtml(reportLabel(r)) + '</td>' +
       '<td class="muted">' + escapeHtml(r.next_action || '—') + '</td>' +
       '<td>' + escapeHtml(r.follow_up_date ? formatDate(r.follow_up_date) : '—') + '</td>' +
     '</tr>').join('');
@@ -86,6 +112,7 @@ function renderList() {
       '<div class="org">' + escapeHtml(who(r)) + '</div>' +
       '<div class="meta">' + escapeHtml(typeLabel(r)) + ' · ' + escapeHtml(formatDate(r.created_at)) + '</div>' +
       '<div class="meta"><span class="status-pill">' + escapeHtml(P.stageLabel(r.status)) + '</span></div>' +
+      '<div class="meta">Followed up: ' + escapeHtml(followedUp(r).label) + ' · Report: ' + escapeHtml(reportLabel(r)) + '</div>' +
       '<div class="meta">Next: ' + escapeHtml(r.next_action || '—') + '</div>' +
     '</a>').join('');
   document.querySelectorAll('[data-id]').forEach((el) => {
@@ -141,6 +168,8 @@ function openEditor(id) {
   else if (chosen && [...offerSel.options].some((o) => o.value === chosen.value)) offerSel.value = chosen.value;
   const editor = document.getElementById('editor');
   editor.hidden = false;
+  document.getElementById('followup').hidden = false;
+  openFollowUp(r);
   editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -165,7 +194,16 @@ function wireEditor(ctx) {
     if (t && document.getElementById('ed-mrr').value === '') document.getElementById('ed-mrr').value = t.price;
   });
 
-  document.getElementById('ed-close').addEventListener('click', () => { document.getElementById('editor').hidden = true; current = null; });
+  document.getElementById('ed-close').addEventListener('click', () => {
+    document.getElementById('editor').hidden = true;
+    document.getElementById('followup').hidden = true;
+    current = null;
+  });
+  initFollowUp(ctx, (r) => {
+    if (current === r) document.getElementById('ed-status').value = r.status || 'new';
+    renderMetrics();
+    renderList();
+  });
 
   document.getElementById('ed-form').addEventListener('submit', async (e) => {
     e.preventDefault();
