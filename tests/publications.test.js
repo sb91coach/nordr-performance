@@ -49,7 +49,7 @@ assert(page.includes(`<link rel="canonical" href="${url}">`), 'canonical URL');
 assert(!page.includes('noindex'), 'published page is indexable');
 assert(page.includes('NORDR PUBLICATIONS | 001') && page.includes('Sam Brindle | First Edition, 2026'), 'series and byline');
 assert(page.includes('55 pages') && page.includes('£11.99'), 'pages and price shown');
-assert(/<a href="\/publications\/" aria-current="page">Publications<\/a>/.test(page), 'nav marks Publications as current');
+assert(/<a href="\/publications" aria-current="page">Publications<\/a>/.test(page), 'nav marks Publications as current');
 assert((page.match(/href="https:\/\/payhip\.com\/b\/aw0sn"[^>]*data-track="purchase_click"/g) || []).length >= 3, 'purchase buttons (hero, preview end, closing, sticky) use the Payhip URL');
 assert(page.includes('Purchase digital edition') && page.includes('Explore the book'), 'primary and secondary buttons present');
 assert(page.includes('data-sticky-cta'), 'persistent purchase bar');
@@ -97,7 +97,7 @@ const vercel = JSON.parse(read('vercel.json'));
 
 // 4. Every public page links to Publications in nav and footer
 ['index.html', 'coaching/index.html', 'consultancy/index.html', 'approach/index.html', 'contact/index.html', 'privacy/index.html', 'system-check/index.html', '404.html'].forEach((f) => {
-  assert((read(f).match(/href="\/publications\/"/g) || []).length >= 3, `${f} links to Publications (desktop nav, mobile nav, footer)`);
+  assert((read(f).match(/href="\/publications"/g) || []).length >= 3, `${f} links to Publications (desktop nav, mobile nav, footer)`);
 });
 
 // 5. Draft and embed behaviour

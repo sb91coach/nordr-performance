@@ -448,7 +448,7 @@
           '<div class="sc-card">' +
             '<p class="eyebrow">Before your snapshot</p>' +
             '<h2 class="sc-q-text" style="max-width:22ch;">Your details</h2>' +
-            '<p>These details are used to provide your Org System Check result, email you a copy of your snapshot, and enable appropriate follow-up regarding your enquiry. Please see our <a href="/privacy/" style="color:var(--sand); text-decoration:underline;">Privacy Notice</a>.</p>' +
+            '<p>These details are used to provide your Org System Check result, email you a copy of your snapshot, and enable appropriate follow-up regarding your enquiry. Please see our <a href="/privacy" style="color:var(--sand); text-decoration:underline;">Privacy Notice</a>.</p>' +
             '<p class="small">Do not submit medical information, health information, or identifying employee performance information.</p>' +
             err +
             '<form id="sc-lead-form" class="lead-form" novalidate>' +
@@ -721,7 +721,7 @@
           '<div class="sc-panel" style="margin-top:48px;">' +
             '<h2 style="font-size:clamp(22px,3.2vw,30px);">An Org System Check identifies questions.<br>An audit investigates them.</h2>' +
             '<div class="btn-row no-print" style="margin-top:28px;">' +
-              '<a class="btn btn-primary" href="/contact/"><span>Contact NORDR</span></a>' +
+              '<a class="btn btn-primary" href="/contact"><span>Contact NORDR</span></a>' +
               '<button type="button" class="btn btn-outline" id="sc-print"><span>Print / Save Snapshot</span></button>' +
               '<button type="button" class="btn btn-ghost" id="sc-restart">Start again</button>' +
             '</div>' +
@@ -750,7 +750,7 @@
           '<span>Share my System Snapshot and contact details with my enquiry, so I do not need to re-enter them. <em>(Optional)</em></span></label>'
         : '') +
       '<div class="btn-row" style="margin-top:24px;">' +
-        '<a class="btn btn-primary" href="/performance-enquiry/?from=system-check" id="sc-to-enquiry"><span>Start a performance enquiry</span></a>' +
+        '<a class="btn btn-primary" href="/performance-enquiry?from=system-check" id="sc-to-enquiry"><span>Start a performance enquiry</span></a>' +
       '</div>' +
     '</div>';
   }

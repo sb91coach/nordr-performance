@@ -26,13 +26,15 @@ const CHECK = process.argv.includes('--check');
 
 const STATIC_PAGES = [
   { loc: '/', file: 'index.html' },
-  { loc: '/coaching/', file: 'coaching/index.html' },
-  { loc: '/consultancy/', file: 'consultancy/index.html' },
-  { loc: '/approach/', file: 'approach/index.html' },
-  { loc: '/system-check/', file: 'system-check/index.html' },
-  { loc: '/contact/', file: 'contact/index.html' },
-  { loc: '/privacy/', file: 'privacy/index.html' },
-  { loc: '/performance-enquiry/', file: 'performance-enquiry/index.html' }
+  { loc: '/coaching', file: 'coaching/index.html' },
+  { loc: '/consultancy', file: 'consultancy/index.html' },
+  { loc: '/consultancy/workforce-wellbeing', file: 'consultancy/workforce-wellbeing/index.html' },
+  { loc: '/consultancy/human-performance-consultant', file: 'consultancy/human-performance-consultant/index.html' },
+  { loc: '/approach', file: 'approach/index.html' },
+  { loc: '/system-check', file: 'system-check/index.html' },
+  { loc: '/contact', file: 'contact/index.html' },
+  { loc: '/privacy', file: 'privacy/index.html' },
+  { loc: '/performance-enquiry', file: 'performance-enquiry/index.html' }
 ];
 
 const STATUSES = ['draft', 'published', 'archived'];
@@ -592,7 +594,7 @@ function publicationPage(site, pub, shell) {
 
   const hero = `<section class="pub-hero${pub.cover ? '' : ' no-cover'}" aria-labelledby="pub-title" data-hero>
   <div class="wrap">
-    <nav class="pub-crumbs" aria-label="Breadcrumb"><a href="/publications/">Publications</a><span aria-hidden="true">/</span><span aria-current="page">${esc(pub.shortTitle || pub.title)}</span></nav>
+    <nav class="pub-crumbs" aria-label="Breadcrumb"><a href="/publications">Publications</a><span aria-hidden="true">/</span><span aria-current="page">${esc(pub.shortTitle || pub.title)}</span></nav>
     <div class="pub-hero-grid">
       <div class="pub-hero-copy">
         <p class="eyebrow reveal">${esc(pub.series || 'NORDR Publications')}</p>
@@ -625,7 +627,7 @@ function publicationPage(site, pub, shell) {
       jsonLd: jsonLdFor(site, pub)
     }),
     bodyOpen(site, pub),
-    navFor(shell.header, '/publications/'),
+    navFor(shell.header, '/publications'),
     '',
     `<main id="main">`,
     hero,
@@ -673,7 +675,7 @@ function indexPage(site, pubs, shell) {
       noindex: !visible.some((p) => p.status === 'published')
     }),
     bodyOpen(site, null),
-    navFor(shell.header, '/publications/'),
+    navFor(shell.header, '/publications'),
     '',
     `<main id="main">
 <section class="page-hero">
