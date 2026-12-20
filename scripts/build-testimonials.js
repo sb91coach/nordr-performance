@@ -44,7 +44,7 @@ function block(list, page) {
   if (!list.length) return START + '\n' + END;
   const inner = '<div class="testimonial-grid' + (list.length === 1 ? ' is-single' : '') + '">\n' + list.map(card).join('\n') + '\n    </div>';
   if (page === 'home') {
-    return START + '\n    <p class="eyebrow testimonial-eyebrow">From a coaching client</p>\n    ' + inner + '\n    ' + END;
+    return START + '\n    <p class="eyebrow testimonial-eyebrow">' + (list.length > 1 ? 'From coaching clients' : 'From a coaching client') + '</p>\n    ' + inner + '\n    ' + END;
   }
   return START + '\n<section class="section" id="testimonials">\n  <div class="wrap">\n    <p class="eyebrow">Client words</p>\n    <h2>What coaching clients say.</h2>\n    ' +
     inner + '\n  </div>\n</section>\n' + END;
