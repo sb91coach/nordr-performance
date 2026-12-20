@@ -45,7 +45,7 @@ urls.forEach((url) => {
 });
 
 check('organisation pages are in the sitemap', () => {
-  ['/consultancy', '/workforce-wellbeing', '/human-performance-consultant'].forEach((p) => assert(urls.includes(ORIGIN + p), p));
+  ['/consultancy', '/consultancy/workforce-wellbeing', '/consultancy/human-performance-consultant'].forEach((p) => assert(urls.includes(ORIGIN + p), p));
 });
 check('homepage describes the organisation in JSON-LD', () => {
   assert(/"@type": "ProfessionalService"/.test(read('index.html')), 'ProfessionalService missing');
