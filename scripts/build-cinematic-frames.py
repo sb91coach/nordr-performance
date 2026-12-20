@@ -3,7 +3,7 @@
 # part 1's last frame). Part 1's last 30 frames push in to match part 2's framing,
 # then 12 frames crossfade into part 2.
 #
-# The homepage now plays this as a film (assets/cinematic/the-walk-v2/the-walk-{lg,sm}.{mp4,webm}).
+# The homepage now plays this as a film (assets/cinematic/the-walk-v3/the-walk-{lg,sm}.{mp4,webm}).
 # Build every frame (step 1) and encode at 24 fps:
 #   python3 scripts/build-cinematic-frames.py 1 768 92 /tmp/w/full
 #   ffmpeg -framerate 24 -i /tmp/w/full/%03d.webp -vf "scale=720:1260:flags=lanczos,format=yuv420p" -c:v libx264 -profile:v high -preset slow -crf 25 -movflags +faststart -an the-walk-lg.mp4

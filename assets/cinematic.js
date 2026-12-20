@@ -18,8 +18,8 @@
   if (!ext) return;
 
   // Seconds at which each environment starts: expedition, motorsport, emergency services,
-  // defence, aviation, performance facility, then the end on the giant N.
-  var KEYS = [0, 6.33, 10.83, 16.75, 19.75, 24.83, 28.8];
+  // aviation, performance facility, then the end on the giant N.
+  var KEYS = [0, 6.33, 10.83, 16.5, 19.25, 23.2];
 
   var stops = Array.prototype.slice.call(section.querySelectorAll('.cine-stop'));
   var railItems = Array.prototype.slice.call(section.querySelectorAll('.cine-rail li'));
@@ -30,8 +30,8 @@
 
   function size() { return window.innerWidth >= 900 ? 'lg' : 'sm'; }
   var current = size();
-  video.src = '/assets/cinematic/the-walk-v2/the-walk-' + current + '.' + ext;
-  video.poster = '/assets/cinematic/the-walk-v2/start-' + current + '.webp';
+  video.src = '/assets/cinematic/the-walk-v3/the-walk-' + current + '.' + ext;
+  video.poster = '/assets/cinematic/the-walk-v3/start-' + current + '.webp';
   video.muted = true;
 
   section.classList.add('cine-on');
@@ -108,7 +108,7 @@
     if (s !== current && !ended) {
       var t = video.currentTime;
       current = s;
-      video.src = '/assets/cinematic/the-walk-v2/the-walk-' + s + '.' + ext;
+      video.src = '/assets/cinematic/the-walk-v3/the-walk-' + s + '.' + ext;
       video.addEventListener('loadedmetadata', function once() {
         video.removeEventListener('loadedmetadata', once);
         video.currentTime = t; play();
