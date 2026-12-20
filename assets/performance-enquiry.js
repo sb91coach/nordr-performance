@@ -808,7 +808,7 @@
     var r = state.result || {};
     var ind = r.type === 'individual';
     var funnel = (S && S.funnel) || {};
-    var replyPromise = funnel.replyPromise || 'within one working day';
+    var replyPromise = funnel.replyPromise || 'within 72 hours';
     var bookingUrl = /^https:\/\//.test(funnel.bookingUrl || '') ? funnel.bookingUrl : '';
     var ref = r.reference ? '<div class="pe-reference"><span>Your reference</span><strong>' + esc(r.reference) + '</strong></div>' : '';
     var copy = ind

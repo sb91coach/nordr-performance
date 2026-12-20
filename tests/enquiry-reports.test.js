@@ -151,6 +151,22 @@ test('migration 012 adds report columns and an admin-readable email log', () => 
   assert(vercel.functions['api/admin/enquiry-actions.js']);
 });
 
+test('Org System Check leads join the daily follow-ups; ones inside an enquiry are skipped', () => {
+  const f = require('../lib/enquiry-followups');
+  const subs = [
+    { id: 'sc-1', created_at: '2026-12-15T09:00:00Z', contacts: { first_name: 'Priya', last_name: 'Shah', work_email: 'p@acme.example', organisation: 'Acme' }, consultancy_cases: [{ engagement_status: 'New' }] },
+    { id: 'sc-2', created_at: '2026-12-15T09:00:00Z', contacts: {}, consultancy_cases: [{ engagement_status: 'Discovery Booked' }] },
+    { id: 'sc-3', created_at: '2026-12-15T09:00:00Z', contacts: {}, consultancy_cases: [] }
+  ];
+  const rows = f.systemCheckRows(subs, [{ system_check_submission_id: 'sc-3' }]);
+  assert.deepStrictEqual(rows.map((r) => r.id), ['sc-1', 'sc-2']);
+  assert.strictEqual(rows[1].status, 'discovery_booked');
+  const due = f.dueFollowUps(rows, NOW);
+  assert.deepStrictEqual(due.map((d) => d.row.id), ['sc-1']);
+  const m = f.renderReminderEmail(due, NOW);
+  assert(m.text.includes('Org System Check') && m.text.includes('Priya Shah (Acme)'));
+});
+
 // -------------------------------------------------------- Endpoint (E2E)
 
 const ADMIN_ID = '11111111-2222-4333-8444-555555555555';

@@ -823,10 +823,10 @@ test('pipeline: offer email uses the tier price and its FITR link when set', () 
   assert.strictEqual(pipeline.offerEmail(row, 'unsure'), null);
 });
 
-test('acknowledgement email promises a reply within one working day; booking button only when configured', () => {
+test('acknowledgement email promises a reply within 72 hours; booking button only when configured', () => {
   const r = { enquiry_type: 'individual', reference: 'NE-C-1', first_name: 'Alex', preferred_contact_method: 'email', marketing_consent: false };
   const m = enquiry.renderAcknowledgementEmail(r);
-  assert(m.text.includes('will be in touch within one working day to arrange a short call'));
+  assert(m.text.includes('will be in touch within 72 hours to arrange a short call'));
   assert(!m.html.includes('Book your call'));
   SETTINGS.funnel.bookingUrl = 'https://cal.com/nordr/call';
   try {
