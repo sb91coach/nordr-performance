@@ -24,7 +24,7 @@
     funnel: {
       // What the enquirer is promised on the thank-you screen and in the
       // confirmation email.
-      replyPromise: 'within one working day',
+      replyPromise: 'within 72 hours',
       // Optional online booking page (Cal.com, Calendly...). When set, a
       // "Book your call" button appears on the thank-you screen and in the
       // confirmation email. Leave empty for none.

@@ -31,7 +31,7 @@ function authorised(req) {
 }
 
 const OPEN = 'status=in.(new,in_review,contacted,discovery_booked,proposal_sent)';
-const FIELDS = 'id,reference,enquiry_type,status,full_name,first_name,email,phone,organisation,preferred_contact_method,created_at';
+const FIELDS = 'id,reference,enquiry_type,status,full_name,first_name,email,phone,organisation,preferred_contact_method,created_at,system_check_submission_id';
 
 async function listOpen(db) {
   // Full pipeline fields need migration 009; fall back to the basics without it.
@@ -53,8 +53,13 @@ module.exports = async function handler(req, res) {
   const rows = await listOpen(db);
   if (!rows) { json(res, 502, { ok: false, error: 'Could not read enquiries.' }); return; }
 
+  // Org System Check leads too (best effort: skipped if the read fails).
+  const sc = await services.supabaseFetch(db, '/rest/v1/system_check_submissions?order=created_at.asc&limit=200' +
+    '&select=id,created_at,contacts(first_name,last_name,work_email,organisation),consultancy_cases(engagement_status,next_action,follow_up_date,updated_at)');
+  const all = rows.concat(sc.ok && Array.isArray(sc.data) ? followups.systemCheckRows(sc.data, rows) : []);
+
   const now = new Date();
-  const due = followups.dueFollowUps(rows, now);
+  const due = followups.dueFollowUps(all, now);
   const summary = due.map((d) => ({ reference: d.row.reference, kind: d.kind }));
   if (!due.length) { json(res, 200, { ok: true, due: 0, sent: false }); return; }
 
