@@ -6,6 +6,8 @@
  * Emails a summary of last week (Monday to Sunday, London time): visits, page views, time on
  * site, time per page and per section, sources, book and Payhip clicks, enquiry and System
  * Check starts and submissions, compared with the week before. Sent through Resend.
+ * Opens with a Follow-ups section: leads that need Sam now, not yet contacted, reports still
+ * to send, and follow-up dates in the coming week (lib/pipeline-digest.js).
  *
  * Auth: Authorization: Bearer <CRON_SECRET>. Vercel Cron sends it automatically.
  * Schedule: every Monday at 06:00 London time. Vercel Cron runs in UTC, so vercel.json calls
@@ -19,6 +21,7 @@
 const crypto = require('crypto');
 const services = require('../../lib/enquiry-services');
 const { buildReport, lastFullWeek, isMondaySixLondon } = require('../../lib/analytics-report');
+const digest = require('../../lib/pipeline-digest');
 
 function json(res, status, body) {
   res.statusCode = status;
@@ -77,7 +80,16 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const report = buildReport(current, previous, { from, to });
+  // Follow-ups (enquiries + Org System Check leads). Best effort: the website report still sends without it.
+  let followUps = null;
+  try {
+    const rows = await digest.loadPipeline(services, db);
+    if (rows) followUps = digest.renderDigest(digest.buildDigest(rows, now));
+  } catch (err) {
+    console.error('weekly report: follow-ups section skipped', String(err && err.message || err));
+  }
+
+  const report = buildReport(current, previous, { from, to }, followUps);
   const sent = await services.sendEmail(mail, {
     to: recipients(),
     replyTo: mail.ackReplyTo,
@@ -87,5 +99,5 @@ module.exports = async function handler(req, res) {
     idempotencyKey: 'nordr-weekly-report-' + to.toISOString().slice(0, 10) + (url.searchParams.get('scheduled') === '1' ? '' : '-manual-' + now.toISOString().slice(0, 16))
   });
   if (!sent.ok) { json(res, 502, { ok: false, error: sent.error }); return; }
-  json(res, 200, { ok: true, email_id: sent.id, week_from: from.toISOString(), week_to: to.toISOString(), visits: current.visits || 0, page_views: current.page_views || 0 });
+  json(res, 200, { ok: true, email_id: sent.id, week_from: from.toISOString(), week_to: to.toISOString(), visits: current.visits || 0, page_views: current.page_views || 0, follow_ups: followUps ? true : false });
 };

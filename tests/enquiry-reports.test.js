@@ -167,6 +167,33 @@ test('Org System Check leads join the daily follow-ups; ones inside an enquiry a
   assert(m.text.includes('Org System Check') && m.text.includes('Priya Shah (Acme)'));
 });
 
+test('weekly report: follow-ups section lists due, uncontacted, reports to send and upcoming follow-ups', () => {
+  const d = require('../lib/pipeline-digest');
+  const analyticsReport = require('../lib/analytics-report');
+  const rows = [
+    { id: 'a', reference: 'NE-C-1', enquiry_type: 'individual', full_name: 'Alex Morgan', status: 'new', created_at: '2026-12-14T09:00:00Z' },
+    { id: 'b', reference: 'NE-C-2', enquiry_type: 'individual', full_name: 'Bea Hart', status: 'contacted', created_at: '2026-12-18T09:00:00Z', last_contacted_at: '2026-12-18T10:00:00Z', report_status: 'draft' },
+    { id: 'c', reference: 'NE-O-3', enquiry_type: 'organisational', full_name: 'Jo Lee', organisation: 'Acme', status: 'discovery_booked', created_at: '2026-12-10T09:00:00Z', follow_up_date: '2026-12-23', next_action: 'Discovery call', report_sent_at: '2026-12-15T10:00:00Z' },
+    { id: 'd', reference: 'NE-C-4', enquiry_type: 'individual', full_name: 'Won Person', status: 'converted', created_at: '2026-12-01T09:00:00Z', converted_at: '2026-12-05T09:00:00Z' },
+    { source: 'system_check', id: 'sc', reference: 'Org System Check', enquiry_type: 'organisational', full_name: 'Priya Shah', organisation: 'Fleet Co', status: 'new', created_at: '2026-12-20T08:00:00Z' }
+  ];
+  const dig = d.buildDigest(rows, new Date('2026-12-21T06:00:00Z'));
+  const g = Object.fromEntries(dig.groups.map((x) => [x.title, x.items.map((i) => i.who)]));
+  assert.deepStrictEqual(g['Needs you now'], ['Alex Morgan']);
+  assert.deepStrictEqual(g['Not contacted yet'], ['Priya Shah (Fleet Co)'], 'arrived Sunday, not overdue yet');
+  assert.deepStrictEqual(g['Report still to send'], ['Bea Hart']);
+  assert.deepStrictEqual(g['Follow-ups due this week'], ['Jo Lee (Acme)']);
+  assert.strictEqual(dig.targets.coaching.won, 1);
+  const block = d.renderDigest(dig);
+  assert.strictEqual(block.subjectPart, '1 follow-up due');
+  const rep = analyticsReport.buildReport({}, {}, { from: new Date('2026-12-14T00:00:00Z'), to: new Date('2026-12-21T00:00:00Z') }, block);
+  assert(rep.subject.endsWith('· 1 follow-up due'), rep.subject);
+  assert(rep.html.indexOf('Follow-ups this week') < rep.html.indexOf('>Website<'));
+  assert(rep.text.includes('REPORT STILL TO SEND (1)') && rep.text.includes('Bea Hart'));
+  const plain = analyticsReport.buildReport({}, {}, { from: new Date('2026-12-14T00:00:00Z'), to: new Date('2026-12-21T00:00:00Z') });
+  assert(!plain.html.includes('Follow-ups this week'), 'still works without the section');
+});
+
 // -------------------------------------------------------- Endpoint (E2E)
 
 const ADMIN_ID = '11111111-2222-4333-8444-555555555555';
