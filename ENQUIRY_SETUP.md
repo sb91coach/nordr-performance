@@ -53,7 +53,7 @@ Vercel → the NORDR website project → **Settings → Environment Variables** 
 | `ENQUIRY_NOTIFY_EMAIL` | `contact@nordrperformance.com` (or a comma-separated list) |
 | `CRON_SECRET` | any long random string (e.g. from a password manager) |
 
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are already set for the System Check and are reused.
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are already set for the Org System Check and are reused.
 
 Then **Redeploy**.
 
@@ -83,7 +83,7 @@ Options (all optional):
 | `ENQUIRY_ANALYSIS` | `auto` (default: Claude if a key is set, otherwise rules), `rules` (never call Claude) or `off` (no analysis email) |
 | `ENQUIRY_ANALYSIS_MODEL` | model override; default `claude-opus-5-5` |
 
-What is sent to Claude: the questionnaire answers, first name, organisation details and any System Check summary shared with permission. The email address, phone number and full name are left out. The model's server-side refusal fallback is switched on, so if the request is declined it is retried on a fallback model in the same call; if that also fails, the rule-based briefing is sent instead and says so.
+What is sent to Claude: the questionnaire answers, first name, organisation details and any Org System Check summary shared with permission. The email address, phone number and full name are left out. The model's server-side refusal fallback is switched on, so if the request is declined it is retried on a fallback model in the same call; if that also fails, the rule-based briefing is sent instead and says so.
 
 The analysis is advisory. Check it against the full answers in the enquiry email before acting. The suggested message is a draft for you to edit and send yourself.
 
@@ -105,7 +105,7 @@ curl -H "Authorization: Bearer YOUR_CRON_SECRET" https://nordrperformance.com/ap
 - No medical, health or identifiable employee data is requested; helper text asks respondents not to include it.
 - Under-18s are stopped after the age question and asked to have a parent or guardian email NORDR. Nothing is sent.
 - Privacy acknowledgement is required; marketing consent is a separate, unticked, optional box. Both are stored with timestamps and the privacy notice version (`2026-12-v3`).
-- System Check results only travel into an enquiry if the person ticks the sharing box on their System Snapshot, and the server only links them if the email matches the System Check record.
+- Org System Check results only travel into an enquiry if the person ticks the sharing box on their System Snapshot, and the server only links them if the email matches the Org System Check record.
 - IP addresses are never stored; only a salted fingerprint for rate limiting.
 - Decide how long to keep enquiry records (for example 24 months after last contact) and delete older rows periodically. The privacy notice currently says "only for as long as needed".
 

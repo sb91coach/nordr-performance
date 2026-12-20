@@ -413,6 +413,9 @@ p.lede{ font-size:18px; line-height:1.65; color:var(--stone); max-width:46ch; fo
 .tier-for strong{ color:var(--stone); font-weight:600; }
 .tier .btn{ margin-top:auto; width:100%; }
 .tier-spacer{ flex:1 1 auto; min-height:24px; }
+.path-tier{ text-decoration:none; color:inherit; transition:border-color .25s var(--ease), transform .25s var(--ease); }
+.path-tier:hover, .path-tier:focus-visible{ border-color:var(--sand); transform:translateY(-2px); }
+.path-tier p.tier-summary{ color:var(--stone-dim); }
 .tier-note{ margin-top:28px; max-width:70ch; }
 .compare{ width:100%; border-collapse:collapse; margin-top:36px; font-size:14px; }
 .compare th, .compare td{ text-align:left; padding:14px 12px; border-bottom:1px solid var(--hairline); vertical-align:top; }

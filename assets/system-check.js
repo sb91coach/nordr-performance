@@ -234,6 +234,7 @@
         contact: state.contact,
         snapshot: state.snapshot,
         submissionId: state.submissionId,
+        emailed: !!state.emailed,
         submitted: state.submitted,
         submitError: state.submitError,
         submitting: !!state.submitting
@@ -274,7 +275,7 @@
       '<section class="page-hero no-border section" style="border-top:none;padding-top:72px;">' +
         '<div class="wrap sc-shell">' +
           '<p class="eyebrow">Structured review</p>' +
-          '<h1 style="font-size:clamp(32px,5vw,54px);">NORDR Human Performance System Check</h1>' +
+          '<h1 style="font-size:clamp(32px,5vw,54px);">NORDR Org System Check</h1>' +
           '<hr class="rule">' +
           '<p class="lede">How clearly can you connect your Human Performance activity to the outcomes that matter?</p>' +
           '<p>This is a short structured review designed to identify where the current picture appears relatively clear, where further understanding may be useful, and which questions may be worth investigating.</p>' +
@@ -284,7 +285,7 @@
             DIMENSIONS.map(function (d) { return '<span class="sc-dim-pill">' + DIM_LABELS[d] + '</span>'; }).join('') +
           '</div>' +
           '<div class="btn-row" style="margin-top:36px;">' +
-            '<button type="button" class="btn btn-primary" id="sc-begin"><span>Begin System Check</span></button>' +
+            '<button type="button" class="btn btn-primary" id="sc-begin"><span>Begin Org System Check</span></button>' +
           '</div>' +
         '</div>' +
       '</section>';
@@ -447,7 +448,7 @@
           '<div class="sc-card">' +
             '<p class="eyebrow">Before your snapshot</p>' +
             '<h2 class="sc-q-text" style="max-width:22ch;">Your details</h2>' +
-            '<p>These details are used to provide your System Check result and to enable appropriate follow-up regarding your enquiry. Please see our <a href="/privacy/" style="color:var(--sand); text-decoration:underline;">Privacy Notice</a>.</p>' +
+            '<p>These details are used to provide your Org System Check result, email you a copy of your snapshot, and enable appropriate follow-up regarding your enquiry. Please see our <a href="/privacy/" style="color:var(--sand); text-decoration:underline;">Privacy Notice</a>.</p>' +
             '<p class="small">Do not submit medical information, health information, or identifying employee performance information.</p>' +
             err +
             '<form id="sc-lead-form" class="lead-form" novalidate>' +
@@ -584,7 +585,7 @@
     }).then(function (result) {
       if (!result.data || !result.data.ok || !result.data.snapshot) {
         var msg = (result.data && result.data.error) ||
-          "We couldn't securely record your System Check just now. Your responses remain saved in this browser. Please try again.";
+          "We couldn't securely record your Org System Check just now. Your responses remain saved in this browser. Please try again.";
         setState({
           step: 'submit-error',
           contact: contact,
@@ -601,6 +602,7 @@
         contact: contact,
         snapshot: result.data.snapshot,
         submissionId: result.data.submissionId || null,
+        emailed: !!result.data.emailed,
         submitted: true,
         submitError: null,
         submitting: false
@@ -610,7 +612,7 @@
       setState({
         step: 'submit-error',
         contact: contact,
-        submitError: "We couldn't securely record your System Check just now. Your responses remain saved in this browser. Please try again.",
+        submitError: "We couldn't securely record your Org System Check just now. Your responses remain saved in this browser. Please try again.",
         submitting: false,
         submitted: false
       });
@@ -625,7 +627,7 @@
           '<div class="sc-card">' +
             '<p class="eyebrow">Submission</p>' +
             '<h2 class="sc-q-text" style="max-width:24ch;">Unable to record just now</h2>' +
-            '<p role="alert">' + escapeHtml(state.submitError || "We couldn't securely record your System Check just now. Your responses remain saved in this browser. Please try again.") + '</p>' +
+            '<p role="alert">' + escapeHtml(state.submitError || "We couldn't securely record your Org System Check just now. Your responses remain saved in this browser. Please try again.") + '</p>' +
             '<div class="btn-row" style="margin-top:28px;">' +
               '<button type="button" class="btn btn-primary" id="sc-retry"><span>Try again</span></button>' +
               '<button type="button" class="btn btn-ghost" id="sc-restart">Start again</button>' +
@@ -694,6 +696,9 @@
           '<h1 style="font-size:clamp(30px,4.8vw,48px);">Your NORDR System Snapshot</h1>' +
           '<hr class="rule">' +
           '<p class="lede">A cautious reading of where the current picture appears relatively clear, and where further understanding may help.</p>' +
+          (state.emailed && state.contact && state.contact.work_email
+            ? '<p class="small no-print" style="margin-top:10px;">A copy of this snapshot has been emailed to ' + escapeHtml(state.contact.work_email) + '.</p>'
+            : '') +
           '<div class="results-grid">' + dimsHtml + '</div>' +
           '<div class="insight-block">' +
             '<h3>What your responses suggest</h3>' +
@@ -711,10 +716,10 @@
           contextBlock +
           '<div class="context-note">' +
             '<h3 style="margin-bottom:12px;">Important context</h3>' +
-            '<p>The System Check does not establish that any area, service or process is ineffective. It identifies areas where additional evidence or system understanding may help inform further investigation.</p>' +
+            '<p>The Org System Check does not establish that any area, service or process is ineffective. It identifies areas where additional evidence or system understanding may help inform further investigation.</p>' +
           '</div>' +
           '<div class="sc-panel" style="margin-top:48px;">' +
-            '<h2 style="font-size:clamp(22px,3.2vw,30px);">A System Check identifies questions.<br>An audit investigates them.</h2>' +
+            '<h2 style="font-size:clamp(22px,3.2vw,30px);">An Org System Check identifies questions.<br>An audit investigates them.</h2>' +
             '<div class="btn-row no-print" style="margin-top:28px;">' +
               '<a class="btn btn-primary" href="/contact/"><span>Contact NORDR</span></a>' +
               '<button type="button" class="btn btn-outline" id="sc-print"><span>Print / Save Snapshot</span></button>' +
@@ -730,7 +735,7 @@
     bindEnquiryHandoff(state);
   }
 
-  // Optional route from the System Check into a Performance Enquiry.
+  // Optional route from the Org System Check into a Performance Enquiry.
   // Nothing is transferred unless the respondent ticks the permission box.
   var HANDOFF_KEY = 'nordrEnquiryHandoff';
 
@@ -791,7 +796,7 @@
     var btn = el(id);
     if (!btn) return;
     btn.addEventListener('click', function () {
-      if (window.confirm('Start again and clear your System Check progress?')) {
+      if (window.confirm('Start again and clear your Org System Check progress?')) {
         clearState();
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });

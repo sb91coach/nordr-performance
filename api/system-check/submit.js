@@ -2,6 +2,7 @@
 
 const https = require('https');
 const engine = require('../../lib/system-check-engine');
+const scEmails = require('../../lib/system-check-emails');
 
 const MAX_BODY_BYTES = 48 * 1024;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
@@ -167,7 +168,7 @@ module.exports = async function handler(req, res) {
     console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
     json(res, 503, {
       ok: false,
-      error: "We couldn't securely record your System Check just now. Your responses remain saved in this browser. Please try again."
+      error: "We couldn't securely record your Org System Check just now. Your responses remain saved in this browser. Please try again."
     });
     return;
   }
@@ -180,7 +181,7 @@ module.exports = async function handler(req, res) {
     console.error('Invalid SUPABASE_URL format');
     json(res, 503, {
       ok: false,
-      error: "We couldn't securely record your System Check just now. Your responses remain saved in this browser. Please try again."
+      error: "We couldn't securely record your Org System Check just now. Your responses remain saved in this browser. Please try again."
     });
     return;
   }
@@ -190,7 +191,7 @@ module.exports = async function handler(req, res) {
     console.error('Empty SUPABASE_SERVICE_ROLE_KEY');
     json(res, 503, {
       ok: false,
-      error: "We couldn't securely record your System Check just now. Your responses remain saved in this browser. Please try again."
+      error: "We couldn't securely record your Org System Check just now. Your responses remain saved in this browser. Please try again."
     });
     return;
   }
@@ -248,7 +249,7 @@ module.exports = async function handler(req, res) {
       });
       json(res, 502, {
         ok: false,
-        error: "We couldn't securely record your System Check just now. Your responses remain saved in this browser. Please try again."
+        error: "We couldn't securely record your Org System Check just now. Your responses remain saved in this browser. Please try again."
       });
       return;
     }
@@ -256,16 +257,26 @@ module.exports = async function handler(req, res) {
     const participant = engine.participantView(snapshot);
     const submissionId = data && data.submission_id ? data.submission_id : null;
 
+    // Stored safely. Now the alert to NORDR and the respondent's copy.
+    let emails = { alert: 'failed', confirmation: 'failed' };
+    try {
+      emails = await scEmails.sendSystemCheckEmails(contact, snapshot, { submissionId: submissionId, submittedAt: new Date().toISOString() });
+    } catch (e) {
+      console.error('system_check email error', e && e.message ? e.message : 'unknown');
+    }
+
     json(res, 200, {
       ok: true,
       submissionId: submissionId,
-      snapshot: participant
+      snapshot: participant,
+      emailed: emails.confirmation === 'sent',
+      notified: emails.alert === 'sent'
     });
   } catch (err) {
     console.error('Unexpected submission error', err && err.message ? err.message : 'unknown');
     json(res, 500, {
       ok: false,
-      error: "We couldn't securely record your System Check just now. Your responses remain saved in this browser. Please try again."
+      error: "We couldn't securely record your Org System Check just now. Your responses remain saved in this browser. Please try again."
     });
   }
 };

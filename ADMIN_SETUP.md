@@ -2,7 +2,7 @@
 
 This guide sets up private access to the NORDR admin workbench at `/admin`.
 
-The public website is unchanged. Only people you deliberately authorise can see System Check leads.
+The public website is unchanged. Only people you deliberately authorise can see Org System Check leads.
 
 ---
 
@@ -78,7 +78,7 @@ This creates:
 - `admin_users` — who is allowed into admin  
 - `consultancy_cases` — internal status, notes, next action, follow-up date, lead source  
 - security policies so only authorised admins can read lead data  
-- automatic creation of a consultancy case when a System Check is submitted  
+- automatic creation of a consultancy case when an Org System Check is submitted  
 
 ---
 
@@ -120,7 +120,7 @@ The admin login page needs the **anon** (public) key. This is safe to use in the
 | --- | --- |
 | `SUPABASE_URL` | your Supabase project URL |
 | `SUPABASE_ANON_KEY` | the anon/public key |
-| `SUPABASE_SERVICE_ROLE_KEY` | already used for System Check submit — keep this secret and server-only |
+| `SUPABASE_SERVICE_ROLE_KEY` | already used for Org System Check submit — keep this secret and server-only |
 
 5. Redeploy the site after saving environment variables (Deployments → … → Redeploy), so the new anon key is available.
 
@@ -187,8 +187,8 @@ Optional: also disable or delete the Auth user under **Authentication → Users*
 
 - Admin pages are for NORDR internal use only.
 - Data access is enforced by Supabase Row Level Security using membership in `admin_users`.
-- Anonymous visitors cannot read System Check submissions.
-- The browser only receives the anon key; the service role key stays on the server for System Check submission.
+- Anonymous visitors cannot read Org System Check submissions.
+- The browser only receives the anon key; the service role key stays on the server for Org System Check submission.
 - Do not store medical notes or other special-category personal information in internal notes.
 
 ---

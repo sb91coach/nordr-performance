@@ -1,6 +1,6 @@
-# NORDR System Check — Backend Setup Guide
+# NORDR Org System Check — Backend Setup Guide
 
-This guide explains how to connect the live NORDR website to Supabase so System Check submissions are stored securely.
+This guide explains how to connect the live NORDR website to Supabase so Org System Check submissions are stored securely.
 
 You do **not** need to redesign the website. You only need to:
 
@@ -13,7 +13,7 @@ You do **not** need to redesign the website. You only need to:
 
 ## What this backend does
 
-When someone completes the System Check:
+When someone completes the Org System Check:
 
 1. They answer the questions in the browser
 2. They enter lead details (name, work email, organisation, etc.)
@@ -26,7 +26,7 @@ Important:
 
 - The public browser never receives the Supabase **service role** key
 - Database writes happen only on the server
-- Marketing consent is optional and separate from completing the System Check
+- Marketing consent is optional and separate from completing the Org System Check
 
 ---
 
@@ -188,7 +188,7 @@ It should reject GET requests and accept POST requests with a valid payload.
 ## 6. Test a submission on the live site
 
 1. Open `https://nordrperformance.com/system-check/`
-2. Complete the System Check
+2. Complete the Org System Check
 3. Enter lead details
 4. Leave the optional marketing box unticked unless you want to test consent
 5. Submit
@@ -267,7 +267,7 @@ It does **not** require Supabase credentials.
 
 ## 9. Troubleshooting
 
-### “We couldn't securely record your System Check just now…”
+### “We couldn't securely record your Org System Check just now…”
 
 Likely causes:
 
@@ -292,7 +292,7 @@ What to do:
 
 ### Marketing consent looks wrong
 
-- Completing the System Check alone must **not** set marketing consent
+- Completing the Org System Check alone must **not** set marketing consent
 - Only the optional checkbox should do that
 - Consent timestamp is set when marketing consent becomes true
 
@@ -317,7 +317,7 @@ You need to do these steps manually because they require your private credential
    - service_role key → `SUPABASE_SERVICE_ROLE_KEY`
 4. Paste both into Vercel Environment Variables
 5. Redeploy Vercel
-6. Complete one live System Check and confirm the rows appear in Supabase
+6. Complete one live Org System Check and confirm the rows appear in Supabase
 
 The AI assistant / repository cannot invent or safely store those secrets for you.
 
@@ -329,6 +329,6 @@ Current privacy notice version stored with submissions:
 
 `2026-09-v1`
 
-Current System Check version:
+Current Org System Check version:
 
 `system-check-v1`

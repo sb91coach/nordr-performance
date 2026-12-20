@@ -276,9 +276,9 @@
     var handoffBlock = '';
     if (handoff) {
       handoffBlock = '<div class="pe-note" role="note">' +
-        '<p class="pe-note-title">Continuing from your System Check</p>' +
+        '<p class="pe-note-title">Continuing from your Org System Check</p>' +
         '<p>With your permission, your name, work email, organisation and System Snapshot summary will be added to this enquiry. You can change any of these details as you go.</p>' +
-        '<button type="button" class="btn btn-ghost" id="pe-drop-handoff">Don\'t share my System Check</button>' +
+        '<button type="button" class="btn btn-ghost" id="pe-drop-handoff">Don\'t share my Org System Check</button>' +
       '</div>';
     }
     root.innerHTML = shell(
@@ -303,7 +303,7 @@
     var d = document.getElementById('pe-drop-handoff');
     if (d) d.addEventListener('click', function () {
       dropHandoff();
-      announce('Your System Check will not be shared.');
+      announce('Your Org System Check will not be shared.');
       render();
     });
     focusHeading();
@@ -687,7 +687,7 @@
     html += '<h2 class="pe-review-section">Privacy</h2><dl class="pe-review-list">' +
       '<div class="pe-review-item"><dt>Privacy notice</dt><dd>' + (c.privacy ? 'Confirmed' : '<span class="pe-muted">Not confirmed</span>') + '</dd><dd class="pe-review-edit"><button type="button" class="btn btn-ghost" data-edit="D04">Edit<span class="sr-only"> privacy choices</span></button></dd></div>' +
       '<div class="pe-review-item"><dt>Occasional updates from NORDR</dt><dd>' + (c.marketing ? 'Yes please' : 'No') + '</dd><dd class="pe-review-edit"></dd></div>' +
-      (handoff ? '<div class="pe-review-item"><dt>Share my System Check</dt><dd>Yes, include my System Snapshot summary</dd><dd class="pe-review-edit"><button type="button" class="btn btn-ghost" id="pe-review-drop">Don\'t share</button></dd></div>' : '') +
+      (handoff ? '<div class="pe-review-item"><dt>Share my Org System Check</dt><dd>Yes, include my System Snapshot summary</dd><dd class="pe-review-edit"><button type="button" class="btn btn-ghost" id="pe-review-drop">Don\'t share</button></dd></div>' : '') +
       '</dl>';
 
     var err = state.error
@@ -719,7 +719,7 @@
       b.addEventListener('click', function () { state.editing = true; go('question', b.getAttribute('data-edit'), 'back'); });
     });
     var drop = document.getElementById('pe-review-drop');
-    if (drop) drop.addEventListener('click', function () { dropHandoff(); announce('Your System Check will not be shared.'); renderReview(); });
+    if (drop) drop.addEventListener('click', function () { dropHandoff(); announce('Your Org System Check will not be shared.'); renderReview(); });
     document.getElementById('pe-back').addEventListener('click', function () {
       state.editing = false;
       go('question', list[list.length - 1].id, 'back');
@@ -829,7 +829,7 @@
         '<div class="btn-row" style="margin-top:28px;">' +
           (bookingUrl ? '<a class="btn btn-primary" href="' + esc(bookingUrl) + '" target="_blank" rel="noopener" id="pe-book"><span>Book your call now</span></a>' : '') +
           '<a class="btn ' + (bookingUrl ? 'btn-outline' : 'btn-primary') + '" href="/" id="pe-home"><span>Return to website</span></a>' +
-          (ind ? '<a class="btn btn-outline" href="/system-check/"><span>Explore NORDR System Check</span></a>' : '') +
+          (ind ? '<a class="btn btn-outline" href="/system-check/"><span>Explore NORDR Org System Check</span></a>' : '') +
         '</div>' +
       '</div>', 'pe-complete'
     );

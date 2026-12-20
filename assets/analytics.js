@@ -1,7 +1,7 @@
 /*
  * NORDR website analytics: first-party and cookieless.
  *
- * Records page views, a few key actions (enquiry and System Check starts, book and
+ * Records page views, a few key actions (enquiry and Org System Check starts, book and
  * Payhip clicks) and engaged time (how long the page was actually being read, and which
  * section was on screen), and sends them to /api/analytics/event. No cookies, no
  * localStorage, no visitor identifiers. Referrers are reduced to a hostname. Visitors who send
@@ -199,7 +199,7 @@
       track('enquiry_link_click', { label: (link.textContent || '').trim().slice(0, 80) });
     }
 
-    // Starting the Performance Enquiry or the System Check (once per page load)
+    // Starting the Performance Enquiry or the Org System Check (once per page load)
     if (t.closest('#pe-begin') && !started.enquiry) { started.enquiry = true; track('enquiry_start'); }
     if (t.closest('#sc-begin') && !started.check) { started.check = true; track('system_check_start'); }
   }, true);

@@ -128,7 +128,7 @@ function renderContact(contact, submission) {
     ['Role', contact.role || '—'],
     ['Sector', contact.sector || '—'],
     ['Completed', formatDate(submission.created_at)],
-    ['System Check version', submission.submission_version || '—'],
+    ['Org System Check version', submission.submission_version || '—'],
     ['Marketing consent', consentLabel(contact)]
   ];
   el.innerHTML = '<div class="grid-2">' + rows.map(function (pair) {
@@ -253,7 +253,7 @@ function renderBrief(bundle) {
     '<div class="brief-block"><h3>Role</h3><p>' + escapeHtml(c.role || '—') + '</p></div>' +
     '<div class="brief-block"><h3>Sector</h3><p>' + escapeHtml(c.sector || '—') + '</p></div>' +
     '<div class="brief-block"><h3>Completion date</h3><p>' + escapeHtml(formatDate(s.created_at)) + '</p></div>' +
-    '<div class="brief-block"><h3>System Check version</h3><p>' + escapeHtml(s.submission_version || '—') + '</p></div>' +
+    '<div class="brief-block"><h3>Org System Check version</h3><p>' + escapeHtml(s.submission_version || '—') + '</p></div>' +
     '<div class="brief-block"><h3>What they want to understand</h3><p style="white-space:pre-wrap">' +
       escapeHtml(headline || 'No contextual response provided.') + '</p></div>' +
     '<div class="brief-block"><h3>System interpretation</h3><ul>' +
