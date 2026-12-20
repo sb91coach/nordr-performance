@@ -46,7 +46,7 @@
 }
 .cine:not(.cine-on) .cine-rail{ display:none; }
 .cine:not(.cine-on) .cine-copy::after{
-  content:"Expedition \00B7  Motorsport \00B7  Emergency Services \00B7  Aviation \00B7  Performance";
+  content:"Expedition \00B7  Motorsport \00B7  Emergency Services \00B7  Defence \00B7  Aviation \00B7  Performance";
   display:block; margin-top:26px; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--stone-dim);
 }
 
