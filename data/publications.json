@@ -3,9 +3,9 @@
   "site": {
     "origin": "https://nordrperformance.com",
     "links": {
-      "about": "/approach/",
-      "coaching": "/coaching/",
-      "consultancy": "/consultancy/"
+      "about": "/approach",
+      "coaching": "/coaching",
+      "consultancy": "/consultancy"
     },
     "author": {
       "name": "Sam Brindle",

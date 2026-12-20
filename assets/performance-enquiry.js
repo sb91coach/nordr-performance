@@ -471,7 +471,7 @@
     var v = state.answers.D04 || {};
     return '<div class="pe-consent">' +
       '<label class="check-row pe-check"><input type="checkbox" id="pe-privacy"' + (v.privacy ? ' checked' : '') + ' aria-required="true">' +
-        '<span>' + esc(Q.CONSENT_TEXT.privacy) + ' <span class="req">(Required)</span><br><a href="/privacy/" target="_blank" rel="noopener">Read the privacy notice<span class="sr-only"> (opens in a new tab)</span></a></span></label>' +
+        '<span>' + esc(Q.CONSENT_TEXT.privacy) + ' <span class="req">(Required)</span><br><a href="/privacy" target="_blank" rel="noopener">Read the privacy notice<span class="sr-only"> (opens in a new tab)</span></a></span></label>' +
       '<label class="check-row pe-check"><input type="checkbox" id="pe-marketing"' + (v.marketing ? ' checked' : '') + '>' +
         '<span>' + esc(Q.CONSENT_TEXT.marketing) + ' <em>(Optional)</em></span></label>' +
       '<p class="small pe-help">Your enquiry does not depend on the optional box. You can change your mind at any time.</p>' +
@@ -829,7 +829,7 @@
         '<div class="btn-row" style="margin-top:28px;">' +
           (bookingUrl ? '<a class="btn btn-primary" href="' + esc(bookingUrl) + '" target="_blank" rel="noopener" id="pe-book"><span>Book your call now</span></a>' : '') +
           '<a class="btn ' + (bookingUrl ? 'btn-outline' : 'btn-primary') + '" href="/" id="pe-home"><span>Return to website</span></a>' +
-          (ind ? '<a class="btn btn-outline" href="/system-check/"><span>Explore NORDR Org System Check</span></a>' : '') +
+          (ind ? '<a class="btn btn-outline" href="/system-check"><span>Explore NORDR Org System Check</span></a>' : '') +
         '</div>' +
       '</div>', 'pe-complete'
     );
