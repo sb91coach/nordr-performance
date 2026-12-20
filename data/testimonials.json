@@ -2,6 +2,16 @@
   "_readme": "Client testimonials. Add one object per testimonial (newest first), word for word, then run: npm run build:testimonials. 'pages' says where it shows: 'home' (homepage coaching section) and/or 'coaching' (/coaching). Only add testimonials the client has agreed to share.",
   "testimonials": [
     {
+      "quote": "I initially contacted Sam while dealing with an L4/L5 disc bulge, which had significantly restricted my movement and ability to train.\n\nFrom the outset, Sam took the time to properly assess my situation, understand my limitations and put a structured programme in place to get me moving again.\n\nWhat followed was a progressive return from very limited movement to full strength and performance. His knowledge, attention to detail and understanding of rehabilitation and strength and conditioning were exceptional throughout the process.\n\nAs a Physical Training Instructor in the Irish Defence Forces, physical training and performance are a big part of my professional role. Having experienced Sam's coaching first-hand, I can highly recommend his approach, knowledge and ability to get people back performing at their best.",
+      "name": "Anto",
+      "role": "Physical Training Instructor, Irish Defence Force",
+      "service": "coaching",
+      "pages": [
+        "home",
+        "coaching"
+      ]
+    },
+    {
       "quote": "I have been extremely impressed with Sam Brindle and his approach to personal training. His knowledge of functional strength, specialist training techniques and physical performance is exceptional. It is clear that Sam has a very advanced understanding of the body, how it works and, more importantly, how to get the very best out of it.\n\nWhat really sets Sam apart is his ability to combine his extensive technical knowledge with a focused, tailored approach to training. His professionalism, attention to detail and passion for what he does are evident throughout.\n\nI would have no hesitation in recommending Sam to anyone looking to improve their strength, fitness and overall physical performance. If you’re looking for someone who genuinely knows his craft and delivers a high level of expertise, Sam is an excellent choice.",
       "name": "Marco Mazzocchi",
       "role": "Managing Director, Marco West Homes",

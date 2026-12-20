@@ -475,3 +475,4 @@ p.lede{ font-size:18px; line-height:1.65; color:var(--stone); max-width:46ch; fo
 .testimonial figcaption{ display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-top:18px; }
 .testimonial-name{ font-size:12px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--sand); }
 .testimonial-role{ font-size:13px; color:var(--stone-dim); }
+.testimonial-grid:not(.is-single) .testimonial blockquote p{ font-size:clamp(16px,1.35vw,18px); }
