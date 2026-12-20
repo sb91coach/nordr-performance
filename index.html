@@ -61,15 +61,15 @@
 <section class="cine" id="the-walk" aria-label="NORDR Performance: different environments, a shared purpose">
   <div class="cine-stage">
     <picture class="cine-still">
-      <source media="(min-width:900px)" srcset="/assets/cinematic/the-walk-v1/lg/000.webp">
-      <img src="/assets/cinematic/the-walk-v1/sm/000.webp" alt="A man in a charcoal NORDR jacket walks away from camera along a mountain path towards snow-capped peaks." width="540" height="946" fetchpriority="high">
+      <source media="(min-width:900px)" srcset="/assets/cinematic/the-walk-v2/start-lg.webp">
+      <img src="/assets/cinematic/the-walk-v2/start-sm.webp" alt="A man in a charcoal NORDR jacket walks away from camera along a mountain path towards snow-capped peaks." width="540" height="944" fetchpriority="high">
     </picture>
     <picture class="cine-still cine-still-end">
-      <source media="(min-width:900px)" srcset="/assets/cinematic/the-walk-v1/lg/345.webp">
-      <img src="/assets/cinematic/the-walk-v1/sm/345.webp" alt="The same man stands in a performance facility beneath a giant NORDR N on the wall." width="540" height="946" loading="lazy">
+      <source media="(min-width:900px)" srcset="/assets/cinematic/the-walk-v2/end-lg.webp">
+      <img src="/assets/cinematic/the-walk-v2/end-sm.webp" alt="The same man stands in a performance facility beneath a giant NORDR N on the wall." width="540" height="944" loading="lazy">
     </picture>
     <canvas class="cine-backdrop" width="54" height="94" aria-hidden="true"></canvas>
-    <canvas class="cine-canvas" aria-hidden="true"></canvas>
+    <video class="cine-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
     <div class="cine-shade" aria-hidden="true"></div>
 
     <div class="cine-copy">
@@ -116,8 +116,10 @@
     <ol class="cine-rail" aria-hidden="true">
       <li>Expedition</li><li>Motorsport</li><li>Emergency</li><li>Defence</li><li>Aviation</li><li>Facility</li>
     </ol>
-    <div class="cine-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
-    <a class="cine-skip" href="#approach">Skip intro</a>
+    <div class="cine-controls">
+      <button class="cine-replay" type="button" hidden>Replay film</button>
+      <a class="cine-skip" href="#approach">Skip film</a>
+    </div>
   </div>
 </section>
 

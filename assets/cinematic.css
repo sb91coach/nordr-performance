@@ -1,6 +1,6 @@
-/* Scroll-driven homepage hero: "The Walk".
+/* Homepage hero: "The Walk".
    Without JavaScript, or with reduced motion, this is a still hero.
-   cinematic.js adds .cine-on to play the walk frame by frame as the visitor scrolls. */
+   cinematic.js adds .cine-on and plays the walk as a short muted film. */
 
 .cine{ position:relative; background:var(--charcoal); }
 .cine-stage{
@@ -12,7 +12,7 @@
 .cine-still{ position:absolute; inset:0; }
 .cine-still img{ width:100%; height:100%; object-fit:cover; object-position:50% 40%; }
 .cine-still:not(.cine-still-end){ display:none; }
-.cine-backdrop, .cine-canvas, .cine-hint, .cine-skip{ display:none; }
+.cine-backdrop, .cine-video{ display:none; }
 .cine-shade{
   position:absolute; inset:0; pointer-events:none;
   background:
@@ -62,16 +62,18 @@
   .cine:not(.cine-on) .cine-copy > *{ max-width:52%; }
 }
 
-/* ---------- Scroll-driven mode ---------- */
-.cine.cine-on{ margin-top:calc(-1 * var(--topbar-h, 0px)); height:calc(var(--cine-units, 7.6) * 100vh); height:calc(var(--cine-units, 7.6) * 100svh); }
-.cine-on .cine-stage{ position:sticky; top:0; height:100vh; height:100svh; min-height:0; display:block; }
+/* ---------- Film mode ---------- */
+.cine.cine-on{ margin-top:calc(-1 * var(--topbar-h, 0px)); }
+.cine-on .cine-stage{ height:100vh; height:100svh; min-height:560px; display:block; }
 .cine-on .cine-still{ display:none; }
-.cine-on .cine-still.is-poster{ display:block; }
 .cine-on .cine-backdrop{
   display:block; position:absolute; inset:-60px; width:calc(100% + 120px); height:calc(100% + 120px);
-  object-fit:cover; filter:blur(38px) saturate(0.8) brightness(0.42);
+  filter:blur(38px) saturate(0.8) brightness(0.42);
 }
-.cine-on .cine-canvas{ display:block; position:absolute; inset:0; width:100%; height:100%; }
+.cine-on .cine-video{
+  display:block; position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:50% 40%; background:transparent;
+}
 .cine-on .cine-shade{
   background:linear-gradient(180deg, rgba(26,26,26,0.5) 0%, rgba(26,26,26,0) 22%, rgba(26,26,26,0) 50%, rgba(26,26,26,0.78) 82%, rgba(26,26,26,0.94) 100%);
 }
@@ -79,11 +81,12 @@
 .cine-on .cine-copy::after{ display:none; }
 .cine-on .cine-stop{
   display:block; position:absolute; left:22px; right:22px; bottom:92px;
-  opacity:0; visibility:hidden; transform:translateY(var(--shift, 18px)); will-change:opacity, transform;
+  opacity:0; visibility:hidden; transform:translateY(18px);
+  transition:opacity .7s ease, transform .9s var(--ease), visibility 0s linear .7s;
 }
 .cine-on .cine-stop.cine-end{ margin-top:0; }
 .cine-on .cine-stop.cine-end .cine-title{ display:block; }
-.cine-on .cine-stop.is-live{ visibility:visible; }
+.cine-on .cine-stop.is-live{ opacity:1; visibility:visible; transform:none; transition:opacity .7s ease .15s, transform .9s var(--ease) .15s, visibility 0s; }
 
 .cine-on .cine-rail{
   position:absolute; z-index:3; right:18px; top:50%; transform:translateY(-50%);
@@ -91,35 +94,32 @@
 }
 .cine-on .cine-rail li{ width:2px; height:22px; background:rgba(230,230,225,0.22); position:relative; transition:background .3s ease, height .3s var(--ease); }
 .cine-on .cine-rail li.is-on{ background:var(--sand); height:36px; }
+.cine-on.cine-done .cine-rail{ opacity:0; transition:opacity .6s ease; }
 
-.cine-on .cine-hint{
-  display:none; position:absolute; z-index:3; left:50%; bottom:26px; transform:translateX(-50%);
-  flex-direction:column; align-items:center; gap:10px; font-size:10px; letter-spacing:0.3em; text-transform:uppercase; color:var(--stone-dim);
-  transition:opacity .4s ease;
+.cine-controls{ display:none; }
+.cine-on .cine-controls{
+  display:flex; gap:22px; align-items:center; position:absolute; z-index:3; right:22px; bottom:24px;
 }
-.cine-on .cine-hint i{ display:block; width:1px; height:34px; background:linear-gradient(var(--sand), transparent); animation:cineHint 1.8s var(--ease) infinite; transform-origin:top; }
-@keyframes cineHint{ 0%{ transform:scaleY(0); opacity:1; } 70%{ transform:scaleY(1); opacity:1; } 100%{ transform:scaleY(1); opacity:0; } }
-.cine-on .cine-hint.is-gone{ opacity:0; }
-
-.cine-on .cine-skip{
-  display:block; position:absolute; z-index:3; right:22px; bottom:24px;
-  font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--stone-dim);
-  padding:8px 0; border-bottom:1px solid var(--hairline-strong);
+.cine-replay, .cine-on .cine-skip{
+  display:block; font:inherit; background:none; border:0; border-bottom:1px solid var(--hairline-strong); cursor:pointer;
+  font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--stone-dim); padding:8px 0;
 }
-.cine-on .cine-skip:hover{ color:var(--sand); border-color:var(--sand); }
-
-.cine-loading{
-  position:absolute; z-index:3; left:0; bottom:0; height:2px; width:0; background:rgba(201,193,180,0.55);
-  transition:width .3s linear, opacity .6s ease;
-}
-.cine-loading.is-done{ opacity:0; }
+.cine-replay[hidden]{ display:none; }
+.cine-replay:hover, .cine-on .cine-skip:hover{ color:var(--sand); border-color:var(--sand); }
 
 @media (min-width:900px){
+  .cine-on .cine-video{
+    left:auto; right:max(0px, calc(34vw - 28.6vh)); width:auto; aspect-ratio:720 / 1260; height:100%;
+    object-fit:cover;
+    -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+    mask-image:linear-gradient(90deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+  }
   .cine-on .cine-copy{ inset:0; padding:0; }
   .cine-on .cine-stop{
     left:max(24px, calc((100vw - var(--maxw)) / 2 + 24px)); right:auto; bottom:auto; top:50%;
-    width:min(36vw, 500px); transform:translateY(calc(-50% + var(--shift, 18px)));
+    width:min(36vw, 500px); transform:translateY(calc(-50% + 18px));
   }
+  .cine-on .cine-stop.is-live{ transform:translateY(-50%); }
   .cine-on .cine-title{ font-size:clamp(38px,4.4vw,64px); }
   .cine-on .cine-shade{
     background:
@@ -131,6 +131,5 @@
   .cine-on .cine-rail li::after{ content:""; position:absolute; right:0; top:50%; width:8px; height:1px; background:currentColor; transition:width .3s var(--ease); }
   .cine-on .cine-rail li.is-on{ background:none; height:auto; color:var(--sand); }
   .cine-on .cine-rail li.is-on::after{ width:14px; }
-  .cine-on .cine-hint{ display:flex; }
-  .cine-on .cine-skip{ right:max(24px, calc((100vw - var(--maxw)) / 2 + 24px)); }
+  .cine-on .cine-controls{ right:max(24px, calc((100vw - var(--maxw)) / 2 + 24px)); }
 }
