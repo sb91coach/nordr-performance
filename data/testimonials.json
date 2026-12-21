@@ -2,6 +2,26 @@
   "_readme": "Client testimonials. Add one object per testimonial (newest first), word for word, then run: npm run build:testimonials. 'pages' says where it shows: 'home' (homepage coaching section) and/or 'coaching' (/coaching). Only add testimonials the client has agreed to share.",
   "testimonials": [
     {
+      "quote": "I cannot recommend Sam highly enough. His coaching, expertise and training methodology were instrumental in preparing me for an exceptionally demanding selection process. His guidance and knowledge helped me overcome every hurdle along the way and ultimately succeed. An outstanding coach who genuinely knows how to bring out the best in people, no matter your background.",
+      "name": "Anonymous",
+      "role": "",
+      "service": "coaching",
+      "pages": [
+        "home",
+        "coaching"
+      ]
+    },
+    {
+      "quote": "Serving in the British Army, physical performance goes beyond simply being fit. It's about being physically capable of doing your job under demanding conditions. Having Sam as my coach gave me a completely different understanding of how to train for those demands.\n\nFrom the initial testing of my strength, power, speed and aerobic capacity, through to completing his training programme and being retested, the improvements I made spoke for themselves.\n\nWhat impressed me most about Sam was that he didn't just understand how to improve my performance, he understood me as an individual. His ability to interpret the data, identify areas for improvement and turn that information into an effective training programme was exceptional. Everything had a purpose.\n\nI've come across plenty of people who are knowledgeable within the fitness industry, but Sam operates on a completely different level. His understanding of human performance, his attention to detail and the passion he has for what he does are unlike anything I've experienced elsewhere.\n\nI genuinely don't believe there is anyone better suited to his profession. If I had the opportunity to work with any performance coach in the world, regardless of their reputation or who they've worked with, I would still choose Sam without a second thought.",
+      "name": "Sean",
+      "role": "British Army Dog Handler / PTI",
+      "service": "coaching",
+      "pages": [
+        "home",
+        "coaching"
+      ]
+    },
+    {
       "quote": "Training with Sam has been a game changer. He knows human performance inside out and his sessions are excellent. What sets him apart, though, is his intentional coaching. I feel I have someone I can trust, who is invested in the end goal with me. He adapts my plan around changing circumstances, my busy life and my other sports.\n\nI’ve seen a huge difference in my results since working with Sam. The clearest sign is how few injuries I’ve had compared with before, and how much better my body copes with the training load. So much of the advice and training out there is aimed at men. Sam has helped me hit the same goals and produce the same output while training in a way that works for the female body and keeps me injury-free.\n\nI’d recommend him to anyone preparing for a demanding or specific goal, or anyone who wants their training to be more tailored and intentional.",
       "name": "E",
       "role": "Honourable Artillery Company",
